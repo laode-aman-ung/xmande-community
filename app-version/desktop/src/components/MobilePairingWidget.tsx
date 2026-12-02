@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type MobileInboxItem,
+  type MobilePairingInfo,
+  type MobilePairingMode,
+  deleteMobileInboxItem,
+  getMobilePairingStatus,
+  listMobileInbox,
+  pairAdbMobile,
+  startMobilePairing,
+  stopMobilePairing,
+} from "../lib/api";
+
+interface Props {
+  mode: MobilePairingMode;
+  onReceive: (item: MobileInboxItem) => void;
+}
+
+export default function MobilePairingWidget({ mode, onReceive }: Props) {
+  const [open, setOpen] = useState(false);
+  const [sessionActive, setSessionActive] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [pairing, setPairing] = useState<MobilePairingInfo | null>(null);
+  const [usbStatus, setUsbStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [receivedCount, setReceivedCount] = useState(0);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const seenRef = useRef<Set<string>>(new Set());
+  const onReceiveRef = useRef(onReceive);
+  onReceiveRef.current = onReceive;
+
+  const stopSession = useCallback(() => {
+    setOpen(false);
+    setSessionActive(false);
+    setConnected(false);
+    setPairing(null);
+    void stopMobilePairing().catch(() => {});
+  }, []);
+
+  const closePopupOnly = useCallback(() => {
+    setOpen(false);
+    if (!connected) {
+      setSessionActive(false);
+      setPairing(null);
+      void stopMobilePairing().catch(() => {});
+    }
+  }, [connected]);
+
+  async function toggle() {
+    if (open || sessionActive) {
+      stopSession();
+      return;
+    }
+    setError(null);
+    setConnected(false);
+    setOpen(true);
+    setSessionActive(true);
+    try {
+      const info = await startMobilePairing(mode);
+      setPairing(info);
+      if (info.connected) {
+        setConnected(true);
+        setOpen(false);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setSessionActive(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        closePopupOnly();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePopupOnly();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, closePopupOnly]);
+
+  useEffect(() => {
+    if (!sessionActive) return;
+    let cancelled = false;
+    const timer = window.setInterval(async () => {
+      try {
+        if (open) {
+          const st = await getMobilePairingStatus();
+          if (cancelled) return;
+          if (st.connected) {
+            setConnected(true);
+            setOpen(false);
+          }
+        }
+        const items = await listMobileInbox(mode);
+        if (cancelled) return;
+        for (const item of items) {
+          if (seenRef.current.has(item.id)) continue;
+          seenRef.current.add(item.id);
+          setReceivedCount((c) => c + 1);
+          setConnected(true);
+          setOpen(false);
+          onReceiveRef.current(item);
+          void deleteMobileInboxItem(item.id).catch(() => {});
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    }, 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [sessionActive, open, mode]);
+
+  return (
+    <div ref={containerRef} style={{ display: "inline-flex", flexDirection: "column", gap: 6, position: "relative" }}>
+      <button onClick={() => void toggle()}>
+        {open
+          ? "Close Phone Pairing"
+          : sessionActive && connected
+            ? `Phone Connected${receivedCount > 0 ? ` (${receivedCount})` : ""} · Disconnect`
+            : "Pair Phone via QR"}
+      </button>
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            marginTop: 6,
+            zIndex: 30,
+            width: 260,
+            padding: 12,
+            borderRadius: 10,
+            background: "var(--x-l1)",
+            border: "1px solid var(--x-border-strong)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 600 }}>Scan QR from Phone (same Wi-Fi/LAN)</div>
+          <button
+            onClick={async () => {
+              setError(null);
+              setUsbStatus(null);
+              try {
+                const res = await pairAdbMobile(mode);
+                setPairing({
+                  active: res.active,
+                  url: res.usb_url,
+                  port: res.port,
+                  qr_svg_data_url: res.qr_svg_data_url,
+                });
+                setUsbStatus(`USB ADB active (${res.serial})${res.opened_on_phone ? " — opened on phone browser" : ""}`);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              }
+            }}
+          >
+            Connect via USB Cable (ADB)
+          </button>
+          {usbStatus && <div style={{ fontSize: 11, color: "var(--x-success)" }}>{usbStatus}</div>}
+          {error && <div style={{ fontSize: 12, color: "var(--x-danger)" }}>{error}</div>}
+          {pairing?.qr_svg_data_url && (
+            <img
+              src={pairing.qr_svg_data_url}
+              alt="Phone Pairing QR"
+              style={{ width: 180, height: 180, alignSelf: "center", background: "#fff", borderRadius: 8, padding: 6 }}
+            />
+          )}
+          {pairing?.url && (
+            <div style={{ fontSize: 11, color: "var(--x-text-2)", wordBreak: "break-all", fontFamily: "monospace" }}>
+              {pairing.url}
+            </div>
+          )}
+          <div style={{ fontSize: 11, color: "var(--x-success)" }}>
+            Received from phone: {receivedCount}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

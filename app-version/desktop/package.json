@@ -1,0 +1,133 @@
+{
+  "name": "xone-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "xoneBuild": "20261202-2215",
+  "description": "XONE unified desktop app: coding agent + chat + mail + calls",
+  "homepage": "https://xone.ladeep.id",
+  "author": "La Ode Aman <laode_aman@ung.ac.id>",
+  "main": "dist-electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev:renderer": "vite",
+    "dev:electron": "npm run build:electron && electron .",
+    "dev": "concurrently -k -n renderer,electron \"npm:dev:renderer\" \"wait-on tcp:127.0.0.1:5173 && npm run dev:electron\"",
+    "build:renderer": "vite build",
+    "build:miracast": "node scripts/build-miracast.mjs",
+    "build:electron": "tsc -p electron/tsconfig.json && npm run build:miracast",
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:backends": "node scripts/build-backends.mjs",
+    "dist": "npm run build && electron-builder --win",
+    "dist:full": "npm run build:backends && npm run dist",
+    "dist:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:full', {stdio:'inherit'})\"",
+    "dist:pro": "node -e \"process.env.VITE_XONE_EDITION='pro'; require('node:child_process').execSync('npm run dist:full', {stdio:'inherit'})\"",
+    "dist:linux": "npm run build:backends && npm run build && electron-builder --linux",
+    "dist:linux:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:linux', {stdio:'inherit'})\"",
+    "dist:linux:pro": "node -e \"process.env.VITE_XONE_EDITION='pro'; require('node:child_process').execSync('npm run dist:linux', {stdio:'inherit'})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p electron/tsconfig.json --noEmit"
+  },
+  "build": {
+    "appId": "com.xone.desktop",
+    "productName": "XONE",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/backend",
+        "to": "backend"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "../../docs",
+        "to": "docs"
+      },
+      {
+        "from": "../README.md",
+        "to": "docs/app-version-README.md"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "desktop": {
+        "entry": {
+          "Name": "XONE",
+          "Comment": "The Agentic Personal OS for Active Humans"
+        }
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "XONE",
+      "runAfterFinish": true
+    }
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.3",
+    "@codemirror/commands": "^6.7.1",
+    "@codemirror/lang-cpp": "^6.0.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.9",
+    "@codemirror/lang-java": "^6.0.1",
+    "@codemirror/lang-javascript": "^6.2.2",
+    "@codemirror/lang-json": "^6.0.1",
+    "@codemirror/lang-markdown": "^6.3.1",
+    "@codemirror/lang-php": "^6.0.1",
+    "@codemirror/lang-python": "^6.1.6",
+    "@codemirror/lang-rust": "^6.0.1",
+    "@codemirror/lang-sql": "^6.7.1",
+    "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/lang-yaml": "^6.1.1",
+    "@codemirror/language": "^6.10.3",
+    "@codemirror/search": "^6.5.6",
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.34.1",
+    "jsqr": "^1.4.0",
+    "katex": "^0.19.1",
+    "leaflet": "^1.9.4",
+    "marked": "^14.1.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.7.76",
+    "playwright-core": "^1.65.1",
+    "pptxgenjs": "^3.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "concurrently": "^9.0.1",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "wait-on": "^8.0.1"
+  }
+}

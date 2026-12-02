@@ -1,0 +1,616 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --x-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --x-font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* macOS Dark: neutral graphite layers, hairline translucent borders, and System Blue accent. */
+  --x-bg: #1e1e1e;
+  --x-surface: #252526;
+  --x-surface-2: #2c2c2e;
+  --x-surface-3: #3a3a3c;
+  --x-border: rgba(255, 255, 255, 0.1);
+  --x-border-strong: rgba(255, 255, 255, 0.18);
+  --x-text: #f5f5f7;
+  --x-muted: #98989d;
+  --x-accent: #0a84ff;
+  --x-accent-soft: rgba(10, 132, 255, 0.24);
+  --x-radius: 7px;
+  --x-input-bg: #1c1c1e;
+  --x-hover-bg: rgba(255, 255, 255, 0.08);
+  --x-code-bg: rgba(255, 255, 255, 0.1);
+  --x-link: #409cff;
+  /* Surfaces from the deepest to the most raised (components use these instead of raw hex,
+     so both themes stay consistent): l0 page/sidebars, l1 cards, l2 insets, l3 popups, l4 chips. */
+  --x-l0: #1c1c1e;
+  --x-l1: #252526;
+  --x-l2: #2c2c2e;
+  --x-l3: #363638;
+  --x-l4: #48484a;
+  /* Text: main (--x-text), secondary, muted (--x-muted), faint. */
+  --x-text-2: #c7c7cc;
+  --x-faint: #636366;
+  /* macOS system semantic colors tuned for high contrast on dark surfaces. */
+  --x-success: #30d158;
+  --x-danger: #ff453a;
+  --x-warn: #ff9f0a;
+  --x-info: #0a84ff;
+  --x-purple: #bf5af2;
+  --x-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --x-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.56), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --x-scroll-thumb: rgba(255, 255, 255, 0.22);
+  --x-scroll-thumb-hover: rgba(255, 255, 255, 0.36);
+  --x-placeholder: #6e6e73;
+  --x-selected-bg: rgba(10, 132, 255, 0.28);
+  --x-dock: rgba(40, 40, 42, 0.84);
+  /* Soft status backgrounds (a lit lamp, a TV that's on, a warning to confirm). */
+  --x-tint-success: rgba(48, 209, 88, 0.18);
+  --x-tint-warn: rgba(255, 159, 10, 0.2);
+  --x-tint-info: rgba(10, 132, 255, 0.2);
+  --x-tint-danger: rgba(255, 69, 58, 0.2);
+  /* Chat bubbles (macOS Messages style) and the selected item in lists. */
+  --x-bubble-user: #0a84ff;
+  --x-bubble-user-text: #ffffff;
+  --x-bubble-ai: #3a3a3c;
+  --x-bubble-ai-border: rgba(255, 255, 255, 0.06);
+  --x-bubble-shadow: none;
+  --x-selected-text: #ffffff;
+  /* Inner padding of every app window's body. A view can bleed a scroll area
+     into it (negative margin) so that area's scrollbar sits on the window edge. */
+  --x-window-pad: 18px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* macOS Light: crisp neutral off-white canvas, pure white cards, hairline borders,
+     high-contrast Apple label text, and System Blue accent. */
+  --x-bg: #f5f5f7;
+  --x-surface: #ffffff;
+  --x-surface-2: #f2f2f7;
+  --x-surface-3: #e5e5ea;
+  --x-border: rgba(0, 0, 0, 0.09);
+  --x-border-strong: rgba(0, 0, 0, 0.16);
+  --x-text: #1d1d1f;
+  --x-text-2: #515154;
+  --x-muted: #6e6e73;
+  --x-faint: #aeaeb2;
+  --x-accent: #007aff;
+  --x-accent-soft: rgba(0, 122, 255, 0.14);
+  --x-input-bg: #ffffff;
+  --x-hover-bg: rgba(0, 0, 0, 0.05);
+  --x-code-bg: rgba(0, 0, 0, 0.055);
+  --x-link: #0066cc;
+  --x-l0: #f5f5f7;
+  --x-l1: #ffffff;
+  --x-l2: #f2f2f7;
+  --x-l3: #ffffff;
+  --x-l4: #e5e5ea;
+  --x-success: #1b8a2e;
+  --x-danger: #d70015;
+  --x-warn: #b25000;
+  --x-info: #007aff;
+  --x-purple: #8944ab;
+  --x-shadow: 0 6px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --x-shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.07);
+  --x-scroll-thumb: rgba(0, 0, 0, 0.22);
+  --x-scroll-thumb-hover: rgba(0, 0, 0, 0.36);
+  --x-placeholder: #8e8e93;
+  --x-selected-bg: rgba(0, 122, 255, 0.14);
+  --x-dock: rgba(246, 246, 248, 0.85);
+  --x-tint-success: #e5f6e8;
+  --x-tint-warn: #fff2de;
+  --x-tint-info: #e5f1ff;
+  --x-tint-danger: #ffe8e6;
+  --x-bubble-user: #007aff;
+  --x-bubble-user-text: #ffffff;
+  --x-bubble-ai: #e9e9eb;
+  --x-bubble-ai-border: rgba(0, 0, 0, 0.05);
+  --x-bubble-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --x-selected-text: #0066cc;
+}
+
+/* Areas that stay dark in both themes (a terminal reads best light-on-dark): the dark
+   theme's values, scoped to this element. */
+.xone-force-dark {
+  color-scheme: dark;
+  --x-bg: #1e1e1e;
+  --x-surface: #252526;
+  --x-surface-2: #2c2c2e;
+  --x-surface-3: #3a3a3c;
+  --x-border: rgba(255, 255, 255, 0.1);
+  --x-border-strong: rgba(255, 255, 255, 0.18);
+  --x-text: #f5f5f7;
+  --x-text-2: #c7c7cc;
+  --x-muted: #98989d;
+  --x-faint: #636366;
+  --x-l0: #1c1c1e;
+  --x-l1: #252526;
+  --x-l2: #2c2c2e;
+  --x-l3: #363638;
+  --x-l4: #48484a;
+  --x-success: #30d158;
+  --x-danger: #ff453a;
+  --x-warn: #ff9f0a;
+  --x-info: #0a84ff;
+  --x-input-bg: #1c1c1e;
+  --x-hover-bg: rgba(255, 255, 255, 0.08);
+  color: var(--x-text);
+}
+
+body {
+  background: var(--x-bg);
+  color: var(--x-text);
+  font-family: var(--x-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---- App window frame: every native app (except the Assistant) is drawn
+   inside one of these, with a header showing its icon, name and purpose. ---- */
+.xone-window {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--x-surface);
+  border: 1px solid var(--x-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--x-shadow);
+}
+
+.xone-window-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--x-border);
+  background: var(--x-surface-2);
+  backdrop-filter: blur(16px);
+  flex-shrink: 0;
+}
+
+.xone-window-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: var(--x-hover-bg);
+  border: 1px solid var(--x-border);
+  flex-shrink: 0;
+}
+
+.xone-window-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--x-text);
+  line-height: 1.25;
+}
+
+.xone-window-subtitle {
+  font-size: 11.5px;
+  color: var(--x-muted);
+  margin-top: 1px;
+}
+
+@keyframes xone-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.6); }
+  50% { box-shadow: 0 0 0 6px rgba(192, 57, 43, 0); }
+}
+
+.xone-window-close {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--x-text-2);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.xone-window-action {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--x-text-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.xone-window-action:hover {
+  background: var(--x-hover-bg);
+  color: var(--x-text);
+}
+
+.xone-window-action.active {
+  background: var(--x-accent-soft);
+  color: var(--x-accent);
+  border-color: var(--x-accent);
+}
+
+.xone-grid-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--x-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--x-surface);
+}
+
+.xone-grid-cell.focused {
+  border-color: var(--x-accent);
+}
+
+.xone-grid-cell-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--x-surface-2);
+  border-bottom: 1px solid var(--x-border);
+  flex-shrink: 0;
+}
+
+.xone-window-close:hover {
+  background: rgba(232, 17, 35, 0.85);
+  color: #fff;
+}
+
+/* The app window's only bar: its tabs (scrolling) and window buttons (always visible). */
+.xone-tab-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  background: var(--x-surface-2);
+  border-bottom: 1px solid var(--x-border);
+  flex-shrink: 0;
+}
+
+.xone-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.xone-tab-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.xone-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--x-muted);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 190px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.12s, color 0.12s;
+}
+
+.xone-tab:hover {
+  background: var(--x-hover-bg);
+  color: var(--x-text);
+  transform: scale(1.04);
+}
+
+.xone-tab.active {
+  background: var(--x-surface);
+  border-color: var(--x-border-strong);
+  color: var(--x-text);
+  font-weight: 600;
+}
+
+.xone-window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--x-window-pad);
+}
+
+/* ---- Themed controls inside apps (and the login screen). Inline styles a
+   view sets itself still win; this only replaces the browser defaults. ---- */
+.xone-app {
+  color: var(--x-text);
+  font-family: var(--x-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+
+.xone-app h2,
+.xone-app h3 {
+  color: var(--x-text);
+  font-weight: 600;
+}
+
+.xone-app h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.xone-app h3 {
+  font-size: 14.5px;
+  letter-spacing: -0.012em;
+  margin: 0 0 10px;
+}
+
+.xone-app p {
+  line-height: 1.48;
+}
+
+.xone-app a {
+  color: var(--x-link);
+}
+
+.xone-app code {
+  font-family: var(--x-font-mono);
+  color: var(--x-text);
+  font-weight: 500;
+  background: var(--x-code-bg);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+
+.xone-app a code,
+.xone-md a code {
+  color: inherit;
+}
+
+.xone-app button,
+.xone-app input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--x-text);
+  background: var(--x-surface-3);
+  border: 1px solid var(--x-border-strong);
+  border-radius: var(--x-radius);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.xone-app button:hover:not(:disabled),
+.xone-app input[type="file"]::file-selector-button:hover {
+  background: var(--x-border);
+  border-color: var(--x-border-strong);
+}
+
+.xone-app button:active:not(:disabled) {
+  background: var(--x-surface-3);
+}
+
+.xone-app button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:root[data-theme="light"] .xone-window-icon {
+  background: var(--x-surface-3);
+  border-color: var(--x-border-strong);
+}
+
+:root[data-theme="light"] .xone-window-action,
+:root[data-theme="light"] .xone-window-close {
+  color: var(--x-text);
+}
+
+:root[data-theme="light"] .xone-app button svg {
+  stroke-width: 2.1;
+}
+
+.xone-app input[type="file"] {
+  color: var(--x-muted);
+  font-size: 13px;
+}
+
+.xone-app input[type="file"]::file-selector-button {
+  margin-right: 10px;
+}
+
+.xone-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.xone-app textarea,
+.xone-app select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--x-text);
+  background: var(--x-input-bg);
+  border: 1px solid var(--x-border-strong);
+  border-radius: var(--x-radius);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.xone-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+.xone-app textarea:focus,
+.xone-app select:focus {
+  border-color: var(--x-accent);
+  box-shadow: 0 0 0 3px var(--x-accent-soft);
+}
+
+.xone-app input::placeholder,
+.xone-app textarea::placeholder {
+  color: var(--x-placeholder);
+}
+
+.xone-app select option {
+  background: var(--x-surface-2);
+  color: var(--x-text);
+}
+
+.xone-app input[type="checkbox"],
+.xone-app input[type="radio"],
+.xone-app input[type="range"] {
+  accent-color: var(--x-accent);
+}
+
+.xone-app button:focus-visible {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 1px;
+}
+
+/* Thin scrollbars everywhere by default (Chromium's default is quite thick).
+   .xone-hidden-scrollbar on a specific element still hides it entirely.
+   Don't set the standard `scrollbar-width` / `scrollbar-color` here: in
+   Chromium 121+ an element with either one ignores every ::-webkit-scrollbar
+   rule below and falls back to a ~10px native scrollbar with arrow buttons. */
+*::-webkit-scrollbar {
+  width: 2px !important;
+  height: 2px !important;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--x-scroll-thumb) !important;
+  border-radius: 4px !important;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--x-scroll-thumb-hover) !important;
+}
+
+/* Windows' classic scrollbar renders fixed-size up/down arrow buttons that
+   ignore the track width above — remove them so the whole control is thin. */
+*::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+/* Hidden scrollbar: the element still scrolls if its content genuinely
+   overflows, the track/thumb just never render. Used where a visible
+   scrollbar track would be pure clutter most of the time. */
+.xone-hidden-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.xone-hidden-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Rendered Markdown inside a chat bubble (Assistant replies, document drafts):
+   tighter spacing than marked's defaults so it reads as one compact message. */
+.xone-md {
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.xone-md > *:first-child {
+  margin-top: 0;
+}
+
+.xone-md > *:last-child {
+  margin-bottom: 0;
+}
+
+.xone-md p,
+.xone-md ul,
+.xone-md ol,
+.xone-md pre,
+.xone-md blockquote {
+  margin: 0.4em 0;
+}
+
+.xone-md ul,
+.xone-md ol {
+  padding-left: 1.4em;
+}
+
+.xone-md code {
+  font-family: var(--x-font-mono);
+  color: var(--x-text);
+  font-weight: 500;
+  background: var(--x-code-bg);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+
+.xone-md pre {
+  background: var(--x-l2);
+  border: 1px solid var(--x-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+}
+
+.xone-md pre code {
+  background: none;
+  padding: 0;
+  font-weight: 400;
+}
+
+.xone-md blockquote {
+  border-left: 3px solid var(--x-accent);
+  padding-left: 10px;
+  color: var(--x-muted);
+}
+
+.xone-md a {
+  color: var(--x-link);
+}
+
+.xone-md h1,
+.xone-md h2,
+.xone-md h3 {
+  margin: 0.5em 0 0.3em;
+  font-size: 1.05em;
+}
