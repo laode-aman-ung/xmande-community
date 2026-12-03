@@ -1,4 +1,4 @@
-/** Saved MQTT devices (agent-core, per XONE user): named commands with a risk level. */
+/** Saved MQTT devices (agent-core, per XMANDE user): named commands with a risk level. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export type MqttRisk = "low" | "ask";

@@ -51,7 +51,7 @@ export default function CallView({ session, initialPeer }: Props) {
     const target = peer.trim();
     if (!target || status !== "idle") return;
     if (!(contacts ?? []).some((c) => c.username === target)) {
-      setError(`"${target}" is not in XONE Contacts.`);
+      setError(`"${target}" is not in XMANDE Contacts.`);
       return;
     }
     setError(null);

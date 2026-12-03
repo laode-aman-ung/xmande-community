@@ -291,7 +291,7 @@ export default function TerminalView({ cwd }: Props) {
       >
         {entries.length === 0 && (
           <div style={{ color: "var(--x-muted)", marginBottom: 8 }}>
-            XONE Terminal ready. Type a command (e.g. dir, ls, git status, cd, cls) or ask XONE Assistant.
+            XMANDE Terminal ready. Type a command (e.g. dir, ls, git status, cd, cls) or ask XMANDE Assistant.
           </div>
         )}
         {entries.map((e, i) => (

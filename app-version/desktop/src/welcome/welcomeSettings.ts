@@ -18,7 +18,7 @@ function dayKey(userId: number): string {
   return `xone.welcomeDay.u${userId}`;
 }
 
-/** True the first time XONE is opened today by this user. */
+/** True the first time XMANDE is opened today by this user. */
 export function firstWelcomeToday(userId: number): boolean {
   return localStorage.getItem(dayKey(userId)) !== todayStr();
 }

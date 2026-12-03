@@ -59,7 +59,7 @@ function BoatRow({ boat, onChanged }: { boat: Boat; onChanged: () => void }) {
         <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Refresh" onClick={() => void load()}>
           ↻
         </button>
-        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove from XONE" onClick={() => setConfirm("remove")}>
+        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove from XMANDE" onClick={() => setConfirm("remove")}>
           ✕
         </button>
       </div>
@@ -161,7 +161,7 @@ function BoatRow({ boat, onChanged }: { boat: Boat; onChanged: () => void }) {
       {confirm && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, background: "var(--x-l4)", borderRadius: 8, padding: "8px 10px" }}>
           <span style={{ flex: 1 }}>
-            {confirm === "goto" ? `Send ${boat.name} to ${lat.toFixed(6)}, ${lon.toFixed(6)}? Is the way clear?` : `Remove ${boat.name} from XONE?`}
+            {confirm === "goto" ? `Send ${boat.name} to ${lat.toFixed(6)}, ${lon.toFixed(6)}? Is the way clear?` : `Remove ${boat.name} from XMANDE?`}
           </span>
           <button
             type="button"

@@ -2860,7 +2860,7 @@ export default function AgentView({
               }),
             );
             if (pendingCastCalls.delete(event.tool_call_id)) {
-              // A document: open it in XONE's viewer, whose Out-View then goes to the TV.
+              // A document: open it in XMANDE's viewer, whose Out-View then goes to the TV.
               try {
                 const res = JSON.parse(event.result) as { ui_action?: string; app?: string; path?: string; tv?: string | null };
                 if (res.ui_action === "cast_outview" && res.path && VALID_FILE_VIEWERS.has(res.app as FileViewerApp)) {
@@ -3383,7 +3383,7 @@ export default function AgentView({
             ))}
           </ul>
           <span style={{ fontSize: 11, color: "var(--x-text-2)" }}>
-            Review the answers in XONE Browser and click Submit yourself.
+            Review the answers in XMANDE Browser and click Submit yourself.
           </span>
         </div>
       );
@@ -3492,7 +3492,7 @@ export default function AgentView({
                 }}
               >
                 <span>{NO_WORKSPACE_LABEL}</span>
-                <span style={{ fontSize: 10, color: "var(--x-muted)" }}>XONE</span>
+                <span style={{ fontSize: 10, color: "var(--x-muted)" }}>XMANDE</span>
               </button>
               {loadSavedWorkspaces(session.userId)
                 .filter((w) => !isDefaultWorkspacePath(w.path, defaultWorkspacePath))

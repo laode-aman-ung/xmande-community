@@ -28,7 +28,7 @@ export default function WelcomeSettingsSection() {
               setWelcomeEnabled(e.target.checked);
             }}
           />
-          Greet me when I start using XONE (the first time each day: today's tasks from email, tasks and calendar)
+          Greet me when I start using XMANDE (the first time each day: today's tasks from email, tasks and calendar)
         </label>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <input

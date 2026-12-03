@@ -89,7 +89,7 @@ export default function ScheduledTasksPanel() {
         {!draft && <button onClick={() => setDraft({ ...EMPTY })}>New</button>}
       </div>
       <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>
-        Runs on its own and reports as a XONE notification (and Telegram if you like). Scheduled runs can only read — never send or change anything.
+        Runs on its own and reports as a XMANDE notification (and Telegram if you like). Scheduled runs can only read — never send or change anything.
       </div>
 
       {draft && (

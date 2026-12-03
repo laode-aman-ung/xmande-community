@@ -31,7 +31,7 @@ const inputStyle: CSSProperties = {
   fontSize: 13,
 };
 
-/** The XONE account's number in the international form Telegram expects, or null
+/** The XMANDE account's number in the international form Telegram expects, or null
  * when there isn't a usable one (old sessions, or "tg:<id>" placeholder accounts). */
 function telegramPhoneFrom(raw?: string): string | null {
   if (!raw || raw.startsWith("tg:")) return null;
@@ -41,7 +41,7 @@ function telegramPhoneFrom(raw?: string): string | null {
 
 interface Props {
   userId: number;
-  /** Phone number of the logged-in XONE account, used to connect Telegram without re-entering it. */
+  /** Phone number of the logged-in XMANDE account, used to connect Telegram without re-entering it. */
   accountPhone?: string;
 }
 
@@ -243,9 +243,9 @@ export default function TelegramView({ userId, accountPhone }: Props) {
     await sendCodeTo(phone.trim());
   }
 
-  // Connect with the XONE account's own number: Telegram delivers the login code
+  // Connect with the XMANDE account's own number: Telegram delivers the login code
   // as a message in the user's Telegram app, so only the code is left to enter.
-  // Runs when the tab is opened (not on every XONE login) so codes aren't sent unasked.
+  // Runs when the tab is opened (not on every XMANDE login) so codes aren't sent unasked.
   useEffect(() => {
     if (loading || !configured || loggedIn || loginStep !== "auto" || !autoPhone || autoSentRef.current) return;
     autoSentRef.current = true;
@@ -326,7 +326,7 @@ export default function TelegramView({ userId, accountPhone }: Props) {
     return (
       <div style={{ maxWidth: 440, display: "flex", flexDirection: "column", gap: 10 }}>
         <p style={{ fontSize: 13, color: "var(--x-text-2)", margin: 0 }}>
-          Telegram integration isn't enabled in this XONE build yet. The developer needs to set{" "}
+          Telegram integration isn't enabled in this XMANDE build yet. The developer needs to set{" "}
           <code>XONE_TELEGRAM_API_ID</code> and <code>XONE_TELEGRAM_API_HASH</code> in the <code>.env</code> file{" "}
           (once, for all users) so people can log in right away with a QR code.
         </p>

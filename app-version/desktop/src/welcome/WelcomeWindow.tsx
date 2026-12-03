@@ -1,5 +1,5 @@
 /**
- * The Welcome window: XONE's first window of a launch, shown when the user first moves the
+ * The Welcome window: XMANDE's first window of a launch, shown when the user first moves the
  * mouse, clicks, touches or types.
  *
  * - First launch of the day: "Selamat pagi, <name> …" with today's tasks (due tasks, events, and
@@ -162,7 +162,7 @@ export default function WelcomeWindow({
       (b) => {
         if (closedRef.current) return;
         const result: Briefing = b ?? {
-          spoken: `${hello(new Date())}${fallbackName ? `, ${fallbackName}` : ""}. Selamat datang di XONE. Apa yang bisa saya bantu?`,
+          spoken: `${hello(new Date())}${fallbackName ? `, ${fallbackName}` : ""}. Selamat datang di XMANDE. Apa yang bisa saya bantu?`,
           highlights: [],
           name: fallbackName,
           greeting: hello(new Date()),
@@ -203,7 +203,7 @@ export default function WelcomeWindow({
   );
 
   return (
-    <div style={backdrop} onMouseDown={(e) => e.target === e.currentTarget && close()} role="dialog" aria-label="Welcome to XONE">
+    <div style={backdrop} onMouseDown={(e) => e.target === e.currentTarget && close()} role="dialog" aria-label="Welcome to XMANDE">
       <style>{STYLE}</style>
       <div style={{ ...card, ...(mode === "again" ? { width: 440, padding: "28px 30px 22px" } : {}) }}>
         {orb}

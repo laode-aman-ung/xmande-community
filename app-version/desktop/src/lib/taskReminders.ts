@@ -1,5 +1,5 @@
 /** Fires a notification when a task falls due. Polled from the App (mounted once),
- * so reminders work whichever app is open — or while XONE sits in the tray. */
+ * so reminders work whichever app is open — or while XMANDE sits in the tray. */
 
 import { type TaskItem, listTasks, updateTask } from "./api";
 import { notify } from "./clock";

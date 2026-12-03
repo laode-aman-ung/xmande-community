@@ -158,7 +158,7 @@ export default function WhatsAppView({ userId }: Props) {
 
         <div style={{ padding: 10, borderRadius: 8, background: "var(--x-l1)", border: "1px solid var(--x-border)", fontSize: 12, color: "var(--x-text-2)" }}>
           <p style={{ margin: "0 0 6px" }}>
-            To receive messages, XONE needs a public HTTPS webhook — your computer doesn't have one by default.
+            To receive messages, XMANDE needs a public HTTPS webhook — your computer doesn't have one by default.
             Run a tunnel (e.g. <code>ngrok http 8765</code>), then in your Meta App Dashboard set the webhook
             callback URL to your tunnel's address followed by <code>/whatsapp/webhook</code> (e.g.{" "}
             <code>https://your-tunnel.ngrok-free.app/whatsapp/webhook</code>), using the same Verify Token above.

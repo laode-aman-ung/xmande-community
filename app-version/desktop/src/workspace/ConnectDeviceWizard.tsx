@@ -246,12 +246,12 @@ function DescribeDevice({
         <input style={input} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </Field>
       {kind === "custom" ? (
-        <Field label="Commands" help={`Each command is a word and what XONE ${sendsLabel}, e.g. open=OPEN, close=CLOSE.`}>
+        <Field label="Commands" help={`Each command is a word and what XMANDE ${sendsLabel}, e.g. open=OPEN, close=CLOSE.`}>
           <input style={input} value={custom} onChange={(e) => setCustom(e.target.value)} />
         </Field>
       ) : (
         <div style={hint}>
-          XONE will send {Object.values(commands).map((c) => `“${c}”`).join(" / ")} for {Object.keys(commands).join(" / ")}.
+          XMANDE will send {Object.values(commands).map((c) => `“${c}”`).join(" / ")} for {Object.keys(commands).join(" / ")}.
         </div>
       )}
       <AutonomyQuestion value={autonomous} onChange={setAutonomous} />
@@ -476,7 +476,7 @@ void loop() {
 
         {step.kind === "robot" && (
           <>
-            <p style={{ margin: "0 0 12px", fontSize: 14 }}>How does XONE reach the robot?</p>
+            <p style={{ margin: "0 0 12px", fontSize: 14 }}>How does XMANDE reach the robot?</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <Choice
                 icon="📶"
@@ -520,7 +520,7 @@ void loop() {
               />
             </div>
             <div style={{ ...hint, marginTop: 12 }}>
-              🛡 Robot cars only drive in short moves that end with a stop, and the Assistant asks before each one. XONE never
+              🛡 Robot cars only drive in short moves that end with a stop, and the Assistant asks before each one. XMANDE never
               drives a real car.
             </div>
             <Footer onBack={() => setStep({ kind: "channel" })} />
@@ -1106,7 +1106,7 @@ function RemoteStep({ onBack, onDone }: { onBack: () => void; onDone: OnDone }) 
       } else {
         setStatus({
           ok: false,
-          text: "Saved, but XONE couldn't log in yet. This PC needs an SSH key that the other computer accepts — ask whoever set it up, then use “Check” in Actuators.",
+          text: "Saved, but XMANDE couldn't log in yet. This PC needs an SSH key that the other computer accepts — ask whoever set it up, then use “Check” in Actuators.",
         });
       }
     } catch (err) {
@@ -1591,7 +1591,7 @@ function CarRealStep({ onBack, onNeedHomeAssistant, onDone }: { onBack: () => vo
     return (
       <>
         <p style={{ ...hint, marginTop: 0 }}>
-          XONE reaches your car through Home Assistant, which has integrations for most car brands. Connect Home Assistant
+          XMANDE reaches your car through Home Assistant, which has integrations for most car brands. Connect Home Assistant
           first.
         </p>
         <Footer onBack={onBack}>
@@ -1710,7 +1710,7 @@ function DroneStep({ onBack, onDone }: { onBack: () => void; onDone: OnDone }) {
           />
         </div>
         <div style={{ ...hint, marginTop: 12 }}>
-          DJI Mini, Air and Mavic drones can only be flown from DJI's own phone apps, so XONE can't reach them.
+          DJI Mini, Air and Mavic drones can only be flown from DJI's own phone apps, so XMANDE can't reach them.
         </div>
         <div style={{ ...hint, marginTop: 8 }}>
           🛡 The Assistant asks before every take off and move, landing always works at once, and the drone stays below the

@@ -1,4 +1,4 @@
-/** Drones (agent-core /drones, per XONE user): Tello over its Wi-Fi, or ArduPilot/PX4 over MAVLink. */
+/** Drones (agent-core /drones, per XMANDE user): Tello over its Wi-Fi, or ArduPilot/PX4 over MAVLink. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export type DroneKind = "tello" | "mavlink";

@@ -60,7 +60,7 @@ export default function ChatView({ session, initialPeer }: Props) {
       const target = username.trim();
       if (!target) return;
       if (!contactUsernamesRef.current.has(target)) {
-        setError(`"${target}" is not in XONE Contacts.`);
+        setError(`"${target}" is not in XMANDE Contacts.`);
         setConnectedPeer(null);
         return;
       }
@@ -82,7 +82,7 @@ export default function ChatView({ session, initialPeer }: Props) {
     const content = draft.trim();
     if (!content || !connectedPeer || !wsRef.current) return;
     if (!contactUsernamesRef.current.has(connectedPeer)) {
-      setError(`"${connectedPeer}" is not in XONE Contacts.`);
+      setError(`"${connectedPeer}" is not in XMANDE Contacts.`);
       return;
     }
     wsRef.current.send(JSON.stringify({ to: connectedPeer, content }));

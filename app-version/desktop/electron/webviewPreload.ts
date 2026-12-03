@@ -1,5 +1,5 @@
 /**
- * The only script XONE adds to pages in the Browser app (arbitrary websites). It exposes
+ * The only script XMANDE adds to pages in the Browser app (arbitrary websites). It exposes
  * nothing to the page — no window.xone, no agent-core token, no Node.
  *
  * Its one job: turn off passkeys / WebAuthn. In Electron every passkey request lands on a
@@ -18,7 +18,7 @@ const PATCH = `(() => {
   }
   const creds = navigator.credentials;
   if (!creds) return;
-  const refuse = () => Promise.reject(new DOMException("Passkeys are turned off in the XONE Browser.", "NotSupportedError"));
+  const refuse = () => Promise.reject(new DOMException("Passkeys are turned off in the XMANDE Browser.", "NotSupportedError"));
   for (const method of ["get", "create"]) {
     const original = creds[method];
     if (typeof original !== "function") continue;

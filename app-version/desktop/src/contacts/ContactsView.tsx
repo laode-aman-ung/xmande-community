@@ -131,7 +131,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
         last_topic: pTopic.trim(),
         record_interaction: true,
       });
-      // If a phone number was given for a new contact, also link to XONE Contacts if registered (non-fatal).
+      // If a phone number was given for a new contact, also link to XMANDE Contacts if registered (non-fatal).
       if (isCreating && primaryPhone) {
         await addContact(session.token, primaryPhone, pName.trim()).catch(() => undefined);
       }
@@ -155,7 +155,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
       );
       setImportSummary(
         `Added ${result.added.length} new contact(s) from ${tg.length} Telegram contact(s) ` +
-          `(${result.already_saved} already saved, ${result.not_on_xone} not on XONE).`,
+          `(${result.already_saved} already saved, ${result.not_on_xone} not on XMANDE).`,
       );
       await refresh();
     } catch (err) {
@@ -182,7 +182,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
     <div style={{ display: "flex", gap: 20, height: "100%" }}>
       <div style={{ flex: 1, minWidth: 260, display: "flex", flexDirection: "column", gap: 12, overflow: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <strong>XONE Contacts</strong>
+          <strong>XMANDE Contacts</strong>
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input
@@ -232,7 +232,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
             {importBusy ? "Importing…" : "Import from Telegram"}
           </button>
           <span style={{ fontSize: 11, color: "var(--x-muted)" }}>
-            Matches your real Telegram contacts against XONE users by phone number.
+            Matches your real Telegram contacts against XMANDE users by phone number.
           </span>
         </div>
         {importSummary && <span style={{ color: "var(--x-success)", fontSize: 13 }}>{importSummary}</span>}
@@ -336,7 +336,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
                 <input placeholder="Contact name" value={pName} onChange={(e) => setPName(e.target.value)} />
               </label>
               <label style={fieldLabelStyle}>
-                <span>XONE Handle</span>
+                <span>XMANDE Handle</span>
                 <input placeholder="@username" value={pUsername} onChange={(e) => setPUsername(e.target.value)} />
               </label>
             </div>
@@ -500,7 +500,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
             )}
             {selectedProfile.xone_username && (
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span>XONE: <code>{selectedProfile.xone_username}</code></span>
+                <span>XMANDE: <code>{selectedProfile.xone_username}</code></span>
                 <button onClick={() => onMessage(selectedProfile.xone_username)}>Message</button>
                 <button onClick={() => onCall(selectedProfile.xone_username)}>Call</button>
               </div>
@@ -538,7 +538,7 @@ export default function ContactsView({ session, onMessage, onCall }: Props) {
           </div>
         ) : (
           <div style={{ fontSize: 12, color: "var(--x-muted)" }}>
-            No Contact Profiles yet. Click <b>+ Contact</b> or the <b>Profile</b> button on a XONE contact.
+            No Contact Profiles yet. Click <b>+ Contact</b> or the <b>Profile</b> button on a XMANDE contact.
           </div>
         )}
       </div>

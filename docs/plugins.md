@@ -1,12 +1,12 @@
-# Building Plugins for XONE
+# Building Plugins for XMANDE
 
-XONE supports modular plugins that bundle **skills** (system prompt extensions), **slash commands**, **MCP servers**, and **App-in UI panels** into a single folder.
+XMANDE supports modular plugins that bundle **skills** (system prompt extensions), **slash commands**, **MCP servers**, and **App-in UI panels** into a single folder.
 
 ---
 
 ## 1. Where Plugins Live
 
-XONE discovers plugins from two scopes:
+XMANDE discovers plugins from two scopes:
 
 | Scope | Location | Notes |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ my-plugin/
 - **`author`** *(string)*: Author or organization name.
 - **`enabled_by_default`** *(boolean, default `true`)*: Initial state before the user toggles it in `plugins_state.json`.
 - **`skills`** *(string[])*: Relative paths to `.md` files inside the plugin folder. When enabled, their contents are injected into the assistant's system prompt under `=== ACTIVE PLUGINS ===`.
-- **`commands_dir`** *(string)*: Relative path to a directory containing `<name>.md` files. Each file registers `/<name>` as a slash command in chat. If the user passes arguments (e.g. `/my-command foo`), XONE appends `User arguments: foo`.
+- **`commands_dir`** *(string)*: Relative path to a directory containing `<name>.md` files. Each file registers `/<name>` as a slash command in chat. If the user passes arguments (e.g. `/my-command foo`), XMANDE appends `User arguments: foo`.
 - **`mcp_servers`** *(object)*: Map of server names to MCP configs:
   - **stdio**: `{ "command": "...", "args": ["..."], "env": { "KEY": "VALUE" } }`
   - **HTTP / SSE**: `{ "url": "http://127.0.0.1:8080/mcp", "headers": { "Authorization": "Bearer ..." } }`
@@ -92,7 +92,7 @@ my-plugin/
 ## 5. Installing & Testing Locally
 
 1. Copy or create your plugin folder (you can start from `examples/sample-plugin/`).
-2. Open **XONE → Settings → Plugins**.
+2. Open **XMANDE → Settings → Plugins**.
 3. Paste the full path to your plugin folder and click **Install Plugin**.
 4. Verify:
    - Your plugin appears in the list and is **Enabled**.

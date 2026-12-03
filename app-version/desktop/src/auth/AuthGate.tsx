@@ -191,7 +191,7 @@ export default function AuthGate({ onAuthenticated, onCancel }: Props) {
       }}
     >
       <div style={{ width: 320, display: "flex", flexDirection: "column", gap: 10 }}>
-        <h2 style={{ textAlign: "center", marginBottom: 0 }}>XONE</h2>
+        <h2 style={{ textAlign: "center", marginBottom: 0 }}>XMANDE</h2>
         {stage === "phone" && (
           <>
             <p style={{ textAlign: "center", color: "var(--x-text-2)" }}>
@@ -292,7 +292,7 @@ export default function AuthGate({ onAuthenticated, onCancel }: Props) {
         {stage === "telegram-wait" && (
           <>
             <p style={{ textAlign: "center", color: "var(--x-text-2)" }}>
-              Telegram is open. Tap <strong>Start</strong> in the bot chat to sign in to XONE.
+              Telegram is open. Tap <strong>Start</strong> in the bot chat to sign in to XMANDE.
             </p>
             <p style={{ textAlign: "center", color: "var(--x-muted)", fontSize: 12 }}>Waiting for confirmation from Telegram…</p>
             {telegramDeepLink && (
@@ -312,7 +312,7 @@ export default function AuthGate({ onAuthenticated, onCancel }: Props) {
         {stage === "telegram-username" && (
           <>
             <p style={{ textAlign: "center", color: "var(--x-text-2)" }}>
-              Telegram account verified! Pick a display name for your new XONE account.
+              Telegram account verified! Pick a display name for your new XMANDE account.
             </p>
             <input
               placeholder="username (e.g. la_ode_aman)"

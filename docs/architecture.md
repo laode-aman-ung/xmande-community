@@ -1,6 +1,6 @@
-# XONE Architecture
+# XMANDE Architecture
 
-XONE is a unified desktop application combining a local AI coding & personal
+XMANDE is a unified desktop application combining a local AI coding & personal
 assistant (`xone_agent`), pluggable LLM providers (local and cloud), external
 integrations (MCP, Email, Telegram, Browser), physical/remote actuator bridges
 (Printers, WIA Scanners, Mobile HP Companion over LAN QR or USB ADB, USB Serial
@@ -81,7 +81,7 @@ var fallbacks) and never cross into `xone_server`.
     with Bearer auth for long-running asynchronous background jobs, log tailing,
     cancellation, and artifact downloads.
 - **Core Agent Capabilities**:
-  - `memory.py` & `memory_routes.py` — Global & Workspace `XONE.md` / `CLAUDE.md`
+  - `memory.py` & `memory_routes.py` — Global & Workspace `XMANDE.md` / `CLAUDE.md`
     instructions, topic-based persistent memories, cross-thread search index,
     and automatic history compaction.
   - `workspace_context.py` — automatic workspace snapshot (stack detection,
@@ -116,7 +116,7 @@ reachable by other users.
 - **Phone/OTP auth (`auth.py`)**: Passwordless phone-number accounts via
   `/auth/request-otp` and `/auth/verify-otp` (JWT-backed). Without an SMS
   gateway configured, `request-otp` returns `dev_otp` directly for local/dev use.
-- **Contacts, XONE Mail, Realtime Chat, WebRTC Signaling, Telegram Bot**:
+- **Contacts, XMANDE Mail, Realtime Chat, WebRTC Signaling, Telegram Bot**:
   `contacts.py`, `mail.py`, `ws_chat.py`, `ws_call.py`, `telegram_bot.py`.
 - **Database (`db.py`)**: SQLAlchemy with lazy per-URL engine caching (SQLite
   default for local dev; PostgreSQL via `docker-compose.yml`).
@@ -128,7 +128,7 @@ The unified desktop shell (`electron/main.ts`, `src/App.tsx`).
 
 - **Apps (`AppTab` in `src/App.tsx`)**: **30 integrated views** across AI,
   communication, dev tools, documents, media, hardware/remote actuators, and
-  utilities: `assistant`, `chat`, `contacts`, `mail` (XONE Mail), `email`,
+  utilities: `assistant`, `chat`, `contacts`, `mail` (XMANDE Mail), `email`,
   `calls`, `meeting`, `telegram`, `terminal`, `browser`, `markdown`, `notepad`,
   `pdf`, `slides`, `spreadsheet`, `image`, `photos`, `camera`, `qrscanner`,
   `scanner`, `map`, `calendar`, `clock`, `recorder`, `mediaplayer`, `tasks`,

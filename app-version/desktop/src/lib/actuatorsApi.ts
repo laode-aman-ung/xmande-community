@@ -1,4 +1,4 @@
-/** The "This PC" actuator and the actuator activity log (agent-core, per XONE user). */
+/** The "This PC" actuator and the actuator activity log (agent-core, per XMANDE user). */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export interface PcStatus {

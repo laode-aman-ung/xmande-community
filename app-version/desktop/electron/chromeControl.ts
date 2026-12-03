@@ -3,7 +3,7 @@
  * of the in-app Browser, for sites that need a Google sign-in, which Google refuses inside
  * embedded browsers.
  *
- * - One dedicated profile per XONE user (<userData>/chrome-profiles/u<id>), never the
+ * - One dedicated profile per XMANDE user (<userData>/chrome-profiles/u<id>), never the
  *   user's everyday Chrome profile: the user signs in to Google there once, by hand.
  * - Controlled over --remote-debugging-pipe (the Chrome DevTools Protocol on the child
  *   process's own pipes), not a TCP port, so no web page or other program can reach it.
@@ -107,7 +107,7 @@ class CdpPipe {
 
 type TargetInfo = { targetId: string; type: string; url: string; title: string; attached: boolean };
 
-/** One running Chrome (dedicated XONE profile) for one XONE user. */
+/** One running Chrome (dedicated XMANDE profile) for one XMANDE user. */
 class ChromeSession {
   private sessions = new Map<string, string>(); // targetId -> CDP sessionId
   /** The tab the Assistant opened last; used when no tab can be told apart as the active one. */
@@ -148,7 +148,7 @@ class ChromeSession {
     return res.result.value;
   }
 
-  /** The tab the user is looking at: focused, else visible, else the one XONE opened last. */
+  /** The tab the user is looking at: focused, else visible, else the one XMANDE opened last. */
   private async activeTarget(): Promise<string> {
     const pages = await this.pageTargets();
     if (pages.length === 0) throw new Error("No Chrome tab is open.");
@@ -181,7 +181,7 @@ class ChromeSession {
     let targetId = this.lastTargetId;
     const pages = await this.pageTargets();
     if (!targetId || !pages.some((p) => p.targetId === targetId)) {
-      // Reuse the blank tab Chrome starts with; otherwise open a new tab for XONE.
+      // Reuse the blank tab Chrome starts with; otherwise open a new tab for XMANDE.
       const blank = pages.find((p) => p.url === "about:blank" || p.url.startsWith("chrome://newtab"));
       targetId = blank ? blank.targetId : (await this.cdp.send<{ targetId: string }>("Target.createTarget", { url: "about:blank" })).targetId;
     }
@@ -211,7 +211,7 @@ class ChromeSession {
 }
 
 const running = new Map<number, ChromeSession>();
-/** Ordinary (uncontrolled) Chrome windows opened for signing in, per XONE user. */
+/** Ordinary (uncontrolled) Chrome windows opened for signing in, per XMANDE user. */
 const signInWindows = new Map<number, ChildProcess>();
 
 function profileDirFor(userId: number, profilesRoot: string): string {
@@ -252,7 +252,7 @@ async function sessionFor(userId: number, profilesRoot: string): Promise<ChromeS
   if (signIn && signIn.exitCode === null) {
     // Chrome allows one process per profile; a second launch would just hand over to it.
     throw new Error(
-      "XONE's Chrome sign-in window is still open. Finish signing in, close that Chrome window, then try again.",
+      "XMANDE's Chrome sign-in window is still open. Finish signing in, close that Chrome window, then try again.",
     );
   }
   const session = launch(userId, profilesRoot);
@@ -279,12 +279,12 @@ export async function chromeOpen(userId: number, url: string, profilesRoot: stri
 export async function chromeEval(userId: number, expression: string, userGesture: boolean): Promise<unknown> {
   const session = running.get(userId);
   if (!session?.alive) {
-    throw new Error("XONE's Chrome isn't open. Open the page first (open_page), or press 'Open Chrome' in the Browser app.");
+    throw new Error("XMANDE's Chrome isn't open. Open the page first (open_page), or press 'Open Chrome' in the Browser app.");
   }
   return session.evaluate(expression, userGesture);
 }
 
-/** Opens the user's XONE Chrome profile as ordinary Chrome — no control channel at all — on
+/** Opens the user's XMANDE Chrome profile as ordinary Chrome — no control channel at all — on
  * Google's sign-in page. The Assistant's controlled Chrome is closed first (same profile). */
 export async function chromeSignIn(userId: number, profilesRoot: string): Promise<void> {
   const exe = findChromeExecutable();

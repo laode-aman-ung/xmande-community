@@ -39,7 +39,7 @@ function CarRow({ car, onChanged }: { car: Car; onChanged: () => void }) {
         <span style={{ flex: 1, fontSize: 11, color: "var(--x-text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={status ?? ""}>
           {status ?? "Checking…"}
         </span>
-        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove this car from XONE" onClick={() => setConfirming("__remove")}>
+        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove this car from XMANDE" onClick={() => setConfirming("__remove")}>
           ✕
         </button>
       </div>
@@ -53,7 +53,7 @@ function CarRow({ car, onChanged }: { car: Car; onChanged: () => void }) {
       {confirming && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, background: "var(--x-l4)", borderRadius: 8, padding: "8px 10px" }}>
           <span style={{ flex: 1 }}>
-            {confirming === "__remove" ? `Remove ${car.name} from XONE? (It stays in Home Assistant.)` : `${(CAR_ACTION_LABELS[confirming] ?? confirming).replace(/^\S+\s/, "")} ${car.name}?`}
+            {confirming === "__remove" ? `Remove ${car.name} from XMANDE? (It stays in Home Assistant.)` : `${(CAR_ACTION_LABELS[confirming] ?? confirming).replace(/^\S+\s/, "")} ${car.name}?`}
           </span>
           <button
             type="button"

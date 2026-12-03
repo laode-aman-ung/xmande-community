@@ -1,4 +1,4 @@
-/** Build-time edition flag separating XONE Community (Open Source / BYOK) and XONE Pro (Subscription). */
+/** Build-time edition flag separating XMANDE Community (Open Source / BYOK) and XMANDE Pro (Subscription). */
 
 export type XoneEdition = "community" | "pro";
 
@@ -7,5 +7,5 @@ export const XONE_EDITION: XoneEdition =
 
 export const IS_PRO_EDITION = XONE_EDITION === "pro";
 
-/** Server-hosted social & WebRTC communication tabs exclusive to XONE Pro. */
+/** Server-hosted social & WebRTC communication tabs exclusive to XMANDE Pro. */
 export const PRO_ONLY_TABS = new Set<string>(["chat", "contacts", "calls", "meeting"]);

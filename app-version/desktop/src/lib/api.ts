@@ -6,12 +6,12 @@ export const AGENT_BASE = "http://127.0.0.1:8765";
 export const SERVER_BASE =
   localStorage.getItem("xone.serverUrl") ||
   import.meta.env.VITE_SERVER_URL ||
-  "https://xone.ladeep.id";
+  "https://xmande.ladeep.id";
 
 /** fetch() to agent-core with the per-launch access token it requires (see electron/main.ts). */
 let agentLoginToken: string | null = null;
 
-/** The signed-in user's XONE login token. agent-core asks xone_server whose it is and
+/** The signed-in user's XMANDE login token. agent-core asks xone_server whose it is and
  * serves only that user's Telegram, email, tasks and expenses — it no longer takes a
  * user_id the caller names. Set on sign-in, cleared on sign-out (App.tsx). */
 export function setAgentLoginToken(token: string | null): void {
@@ -20,7 +20,7 @@ export function setAgentLoginToken(token: string | null): void {
 
 export function agentFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set("X-XONE-Token", window.xone.agentToken);
+  headers.set("X-XMANDE-Token", window.xone.agentToken);
   if (agentLoginToken) headers.set("Authorization", `Bearer ${agentLoginToken}`);
   return fetch(url, { ...init, headers });
 }
@@ -161,7 +161,7 @@ export interface ImportContactsResult {
 }
 
 /** Bulk-matches an externally-sourced address book (e.g. telegramContacts()
- * below) against XONE's own users by phone number, auto-saving any match. */
+ * below) against XMANDE's own users by phone number, auto-saving any match. */
 export async function importContacts(
   token: string,
   contacts: { phone_number: string; name?: string }[],

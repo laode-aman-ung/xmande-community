@@ -1,4 +1,4 @@
-/** The XONE account (xone_server): profile, phones and emails, and how the user signs in. */
+/** The XMANDE account (xone_server): profile, phones and emails, and how the user signs in. */
 import { type AuthSession, SERVER_BASE, type TokenResponse, parseJsonOrThrow, toSession } from "./api";
 
 export type AuthMode = "otp" | "pin" | "password" | "fingerprint";

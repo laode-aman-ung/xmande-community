@@ -15,7 +15,7 @@ function shownKey(userId: number): string {
   return `xone.briefingShown.u${userId}`;
 }
 
-/** True the first time XONE is opened on a given day (per user). */
+/** True the first time XMANDE is opened on a given day (per user). */
 export function briefingDueToday(userId: number): boolean {
   return localStorage.getItem(shownKey(userId)) !== todayStr();
 }

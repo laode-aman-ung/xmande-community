@@ -1,5 +1,5 @@
 /**
- * Connectors: what XONE is linked to outside itself — accounts, services and AI models —
+ * Connectors: what XMANDE is linked to outside itself — accounts, services and AI models —
  * gathered in one place with live status. Each row's button opens the app or setting where
  * that link is managed; connecting still happens there.
  */
@@ -86,7 +86,7 @@ export default function ConnectorsMenu({ userId, onOpenApp }: { userId: number; 
       (s) =>
         !s.available
           ? { state: "unavailable", detail: "Chrome or Edge isn't installed" }
-          : { state: "connected", detail: "Separate XONE profile — for Google sign-in" },
+          : { state: "connected", detail: "Separate XMANDE profile — for Google sign-in" },
     ).then(setChrome);
     void listMcpServers()
       .then(setMcpServers)
@@ -114,11 +114,11 @@ export default function ConnectorsMenu({ userId, onOpenApp }: { userId: number; 
         open={popup.open}
         onClick={popup.toggle}
         buttonRef={popup.buttonRef}
-        title="Accounts and services XONE is connected to"
+        title="Accounts and services XMANDE is connected to"
       />
       {popup.anchor && (
         <PopupPanel anchor={popup.anchor} width={WIDTH} popupRef={popup.popupRef} label="Connectors">
-          <PopupHeader title="Connectors" subtitle="What XONE can reach for you. Connections are kept per XONE account." />
+          <PopupHeader title="Connectors" subtitle="What XMANDE can reach for you. Connections are kept per XMANDE account." />
           <PopupSection title="Accounts">
             <PopupRow
               icon="✉️"
@@ -151,7 +151,7 @@ export default function ConnectorsMenu({ userId, onOpenApp }: { userId: number; 
             <PopupRow
               icon="🌐"
               name="Google Chrome"
-              detail={chrome.detail ?? "Separate XONE profile — for Google sign-in"}
+              detail={chrome.detail ?? "Separate XMANDE profile — for Google sign-in"}
               state={chrome.state}
               stateText={chrome.state === "connected" ? "Available" : undefined}
               action={{ label: "Open", run: open("browser") }}

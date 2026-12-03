@@ -284,7 +284,7 @@ export default function VoiceMode({
         <div
           style={{ fontSize: 13, color: "var(--x-text)", marginTop: 6, textAlign: "left", maxHeight: 96, overflow: "auto" }}
         >
-          <span style={{ color: "var(--x-text-2)" }}>XONE: </span>
+          <span style={{ color: "var(--x-text-2)" }}>XMANDE: </span>
           {toSpeakableText(reply)}
         </div>
       )}

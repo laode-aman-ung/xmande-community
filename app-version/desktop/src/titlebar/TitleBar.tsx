@@ -116,7 +116,7 @@ const THEME_STORAGE_KEY = "xone.theme";
 interface TitleBarProps {
   briefingOpen?: boolean;
   onToggleBriefing?: () => void;
-  /** Show the Keep notes button (signed in only: notes belong to the XONE user). */
+  /** Show the Keep notes button (signed in only: notes belong to the XMANDE user). */
   keepEnabled?: boolean;
   /** Left-sidebar toggle; omitted where there is no sidebar (sign-in screen). */
   sidebarHidden?: boolean;
@@ -184,7 +184,7 @@ export default function TitleBar({ briefingOpen, onToggleBriefing, keepEnabled, 
           </button>
         )}
         <button style={menuButtonStyle} onClick={(e) => openMenu("xone", e)}>
-          XONE
+          XMANDE
         </button>
         <button style={menuButtonStyle} onClick={(e) => openMenu("view", e)}>
           View
@@ -229,7 +229,7 @@ export default function TitleBar({ briefingOpen, onToggleBriefing, keepEnabled, 
             title={
               updateState.status === "error"
                 ? `Update failed (${updateState.error ?? "error"}). Click to retry.`
-                : `Download and install XONE v${updateState.version ?? ""}`
+                : `Download and install XMANDE v${updateState.version ?? ""}`
             }
           >
             {updateState.status === "available" && `Update v${updateState.version ?? ""}`}

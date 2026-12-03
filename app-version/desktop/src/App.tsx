@@ -136,7 +136,7 @@ const DOCK: AppEntry[] = [
   { tab: "tasks", label: "Tasks", icon: "\u{2705}", description: "To-dos with due dates and reminders" },
   { tab: "calendar", label: "Calendar", icon: "\u{1F4C5}", description: "Your schedule and events" },
   // Communication
-  { tab: "chat", label: "Message", icon: "\u{1F4AC}", description: "Direct messages with your XONE contacts" },
+  { tab: "chat", label: "Message", icon: "\u{1F4AC}", description: "Direct messages with your XMANDE contacts" },
   { tab: "contacts", label: "Contacts", icon: "\u{1F465}", description: "Manage contacts and import them from Telegram" },
   { tab: "email", label: "Email", icon: "\u{1F4E7}", description: "Your Gmail or other email account" },
   { tab: "calls", label: "Call", icon: "\u{1F4DE}", description: "Voice and video calls" },
@@ -157,7 +157,7 @@ const DOCK: AppEntry[] = [
   // Audio
   { tab: "recorder", label: "Voice Recorder", icon: "\u{1F3A4}", description: "Record voice memos" },
   // Tools & utilities
-  { tab: "browser", label: "Browser", icon: "\u{1F310}", description: "Browse the web inside XONE" },
+  { tab: "browser", label: "Browser", icon: "\u{1F310}", description: "Browse the web inside XMANDE" },
   { tab: "terminal", label: "Terminal", icon: "\u{1F4BB}", description: "Run commands in the active workspace" },
   { tab: "workstations", label: "Workstations", icon: "\u{1F5A5}\u{FE0F}", description: "Offload heavy tasks to remote PCs/servers via SSH" },
   { tab: "smarthome", label: "Smart Home", icon: "\u{1F3E0}", description: "Control Home Assistant and MQTT smart devices" },
@@ -348,7 +348,7 @@ export default function App() {
       if (action === "ask") {
         window.dispatchEvent(new CustomEvent("xone-assistant-prefill", { detail: text }));
       } else if (action === "note") {
-        void createNote({ title: "Clipped from XONE", text }).catch(() => {});
+        void createNote({ title: "Clipped from XMANDE", text }).catch(() => {});
       } else if (action === "task") {
         void createTask(text.slice(0, 120), null, text.length > 120 ? text : "").catch(() => {});
       } else if (action === "search") {
@@ -475,7 +475,7 @@ export default function App() {
           if (!Array.isArray(items) || items.length === 0) return;
           localStorage.setItem(seenKey, String(Math.max(...items.map((i) => i.at))));
           for (const item of items) {
-            const note = new Notification(`XONE · ${item.name}`, { body: item.text.slice(0, 240) });
+            const note = new Notification(`XMANDE · ${item.name}`, { body: item.text.slice(0, 240) });
             note.onclick = () => {
               window.focus();
               openAppTab("tasks");

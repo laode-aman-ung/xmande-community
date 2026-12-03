@@ -30,7 +30,7 @@ import ConnectorsMenu, { type ConnectorApp } from "./ConnectorsMenu";
 import UserMenu from "./UserMenu";
 
 const QUICK_ACCESS: { label: string; folder: string; Icon: () => JSX.Element }[] = [
-  { label: "XONE", folder: "XONE", Icon: XoneIcon },
+  { label: "XMANDE", folder: "XMANDE", Icon: XoneIcon },
   { label: "Desktop", folder: "Desktop", Icon: DesktopIcon },
   { label: "Downloads", folder: "Downloads", Icon: DownloadsIcon },
   { label: "Documents", folder: "Documents", Icon: DocumentsIcon },
@@ -338,7 +338,7 @@ export default function WorkspaceSidebar({
       }}
     >
       <section style={sidebarSectionStyle}>
-        <button onClick={() => void handleNewDefaultThread()} style={sidebarRowButtonStyle} title="New Thread di folder XONE (No Workspace)">
+        <button onClick={() => void handleNewDefaultThread()} style={sidebarRowButtonStyle} title="New Thread di folder XMANDE (No Workspace)">
           <span style={{ fontSize: 14 }}>+</span> New Thread
         </button>
         <button

@@ -60,7 +60,7 @@ const PROVIDER_CATALOG: readonly ProviderCatalogEntry[] = [
     ? [
         {
           id: "xone_pro",
-          label: "XONE Pro (Managed AI)",
+          label: "XMANDE Pro (Managed AI)",
           defaultModel: "xone-pro-default",
           placeholder: "",
           requiresApiKey: false,
@@ -173,7 +173,7 @@ const QUICK_CONNECTORS: QuickConnector[] = [
         label: "Personal access token",
         placeholder: "ghp_...",
         secret: true,
-        helpUrl: "https://github.com/settings/tokens/new?description=XONE&scopes=repo",
+        helpUrl: "https://github.com/settings/tokens/new?description=XMANDE&scopes=repo",
         helpLabel: "Create a token on GitHub (repo scope) →",
       },
     ],
@@ -378,7 +378,7 @@ function PluginsSection() {
         }}
       >
         <summary style={{ cursor: "pointer", fontWeight: 500, color: "var(--x-text)" }}>
-          Plugin Guide: How to build a compatible XONE plugin
+          Plugin Guide: How to build a compatible XMANDE plugin
         </summary>
         <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6, lineHeight: 1.45 }}>
           <div>
@@ -951,7 +951,7 @@ function ExperienceMemorySection() {
     <section>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
         <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>
-          XONE remembers previously successful actuators and prioritizes them first.
+          XMANDE remembers previously successful actuators and prioritizes them first.
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={() => void refresh()}>Refresh</button>
@@ -1233,7 +1233,7 @@ function MemorySection() {
           style={{ width: "100%", boxSizing: "border-box", fontFamily: "monospace", fontSize: 12 }}
         />
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={() => void handleSaveInstructions()}>Save Global XONE.md</button>
+          <button onClick={() => void handleSaveInstructions()}>Save Global XMANDE.md</button>
           {status && <span style={{ fontSize: 12, color: "var(--x-success)" }}>{status}</span>}
         </div>
 
@@ -1707,7 +1707,7 @@ export default function SettingsView() {
 
       <SettingsDropdown
         id="memory"
-        title="Persistent Memory & Global Instructions (XONE.md)"
+        title="Persistent Memory & Global Instructions (XMANDE.md)"
         subtitle="Global instructions and facts remembered across conversations"
         openSection={openSection}
         onToggle={toggleSection}
@@ -1728,7 +1728,7 @@ export default function SettingsView() {
       <SettingsDropdown
         id="plugins"
         title="Plugins"
-        subtitle="Install and manage XONE plugins (skills, slash commands, MCP)"
+        subtitle="Install and manage XMANDE plugins (skills, slash commands, MCP)"
         openSection={openSection}
         onToggle={toggleSection}
       >

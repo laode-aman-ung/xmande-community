@@ -1,4 +1,4 @@
-/** Bluetooth LE devices (agent-core, per XONE user): nearby scan and saved devices. */
+/** Bluetooth LE devices (agent-core, per XMANDE user): nearby scan and saved devices. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 import type { MqttRisk } from "./mqttDevicesApi";
 

@@ -92,7 +92,7 @@ export default function MeetingView({ session }: Props) {
   async function join() {
     if (!room.trim() || joined) return;
     if ((contacts ?? []).length === 0) {
-      setNotice("No contacts in XONE Contacts yet. Add a contact first to host a Meeting.");
+      setNotice("No contacts in XMANDE Contacts yet. Add a contact first to host a Meeting.");
       return;
     }
     setNotice(null);
@@ -111,7 +111,7 @@ export default function MeetingView({ session }: Props) {
       if (msg.type === "roster" && msg.participants) {
         for (const p of msg.participants) {
           if (!contactUsernamesRef.current.has(p.username)) {
-            setNotice(`Participant "${p.username}" ignored because they are not in XONE Contacts.`);
+            setNotice(`Participant "${p.username}" ignored because they are not in XMANDE Contacts.`);
             continue;
           }
           const pc = createPeerConnection(p.user_id, p.username);
@@ -122,7 +122,7 @@ export default function MeetingView({ session }: Props) {
         forceRender();
       } else if (msg.type === "peer-joined" && msg.user_id !== undefined && msg.username) {
         if (!contactUsernamesRef.current.has(msg.username)) {
-          setNotice(`Participant "${msg.username}" ignored because they are not in XONE Contacts.`);
+          setNotice(`Participant "${msg.username}" ignored because they are not in XMANDE Contacts.`);
           return;
         }
         // Wait for their offer; nothing to do yet, but ensure a tile shows up once connected.
@@ -134,7 +134,7 @@ export default function MeetingView({ session }: Props) {
       } else if (msg.type === "offer" && msg.sdp && msg.from_user_id !== undefined) {
         const sender = msg.from ?? "";
         if (!sender || !contactUsernamesRef.current.has(sender)) {
-          setNotice(`Offer from "${sender || msg.from_user_id}" rejected because they are not in XONE Contacts.`);
+          setNotice(`Offer from "${sender || msg.from_user_id}" rejected because they are not in XMANDE Contacts.`);
           return;
         }
         const pc =

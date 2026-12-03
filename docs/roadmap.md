@@ -1,4 +1,4 @@
-# XONE Roadmap
+# XMANDE Roadmap
 
 ## Done
 
@@ -27,7 +27,7 @@
     `read_document`, `ocr_image` (`pypdf`, `python-docx`, `openpyxl`,
     `python-pptx`, `rapidocr-onnxruntime`), plus pasted (`Ctrl+V`) and
     drag-and-dropped images/files in chat.
-  - Persistent memory & workspace context: Global & Workspace `XONE.md` /
+  - Persistent memory & workspace context: Global & Workspace `XMANDE.md` /
     `CLAUDE.md` instructions, topic memories (`remember_fact` /
     `recall_memories` / `forget_memory`), cross-thread search
     (`search_past_conversations`), auto-compaction, Git/stack/tree workspace
@@ -55,19 +55,19 @@
 
 ### `server` (`xone_server`)
 - Phone-number + OTP accounts (passwordless, `dev_otp` for local/dev),
-  contacts, 1:1 realtime WebSocket chat, async XONE Mail, WebRTC call
+  contacts, 1:1 realtime WebSocket chat, async XMANDE Mail, WebRTC call
   signaling, and optional Telegram bot polling.
 
 ### `desktop`
 - Electron + React + TypeScript shell with **30 integrated `AppTab` views**
   (Assistant with voice mode, queued text prompts, parallel threads, AI thread
   titling, inline approval/diff/question/checklist/versioned-artifact cards, and
-  inline actuator confirmation cards; Chat; Contacts; XONE Mail; Email; Call;
+  inline actuator confirmation cards; Chat; Contacts; XMANDE Mail; Email; Call;
   Meeting; Telegram; Terminal with AI execution; Browser; Markdown; Notepad;
   PDF; Slides; Spreadsheet; Image; Photos; Camera; QR Scanner; Document Scanner
   with WIA/HP/Print; Map; Calendar; Clock; Recorder; Media Player; Tasks;
   Expenses; Workstations; Smart Home; Settings with Persistent Memory & Global
-  `XONE.md` editor), plus multi-tab & grid (up to 4) App-In views with
+  `XMANDE.md` editor), plus multi-tab & grid (up to 4) App-In views with
   fullscreen toggle, Workspace sidebar, Daily Briefing, and Connectors menu.
 
 ---
@@ -76,8 +76,8 @@
 
 ### Login-Free / Standalone Local Mode (Anonymous Installation ID)
 - **Mekanisme Teknis — Anonymous Installation ID (UUID)**:
-  - Apabila XONE digunakan tanpa sistem login, aplikasi menghasilkan satu `installation_id` (UUID v4) pada peluncuran pertama dan menyimpannya secara persisten di penyimpanan lokal perangkat (file config di `data_dir()` / `localStorage`).
-  - `installation_id` dipakai sebagai scope lokal pengganti `user_id` untuk seluruh state lokal (`threads`, `memories`, `tasks`, `notes`, `workstations`, `mobile_inbox`, dan konfigurasi provider AI) sehingga XONE dapat langsung dipakai tanpa akun `xone_server` atau OTP.
+  - Apabila XMANDE digunakan tanpa sistem login, aplikasi menghasilkan satu `installation_id` (UUID v4) pada peluncuran pertama dan menyimpannya secara persisten di penyimpanan lokal perangkat (file config di `data_dir()` / `localStorage`).
+  - `installation_id` dipakai sebagai scope lokal pengganti `user_id` untuk seluruh state lokal (`threads`, `memories`, `tasks`, `notes`, `workstations`, `mobile_inbox`, dan konfigurasi provider AI) sehingga XMANDE dapat langsung dipakai tanpa akun `xone_server` atau OTP.
   - Tetap mendukung *opt-in* ke akun `xone_server` jika pengguna nantinya ingin mengaktifkan fitur sosial (Message, Contacts, Call, Meeting).
 
 ### LLM & Agent Enhancements
@@ -92,7 +92,7 @@
 ### Chat / Mail / Contacts Completeness
 - Group chats (currently 1:1).
 - Presence (online/offline), typing indicators, and read receipts.
-- XONE Mail attachments and search.
+- XMANDE Mail attachments and search.
 - Contacts: block/unblock, profile photos, device address book import.
 - Real SMS gateway integration for OTP delivery (replacing `dev_otp`).
 

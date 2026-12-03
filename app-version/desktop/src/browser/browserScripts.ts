@@ -1,5 +1,5 @@
 /**
- * Self-contained JavaScript payloads executed inside the XONE Browser <webview>
+ * Self-contained JavaScript payloads executed inside the XMANDE Browser <webview>
  * via `webview.executeJavaScript(...)`.
  *
  * Security invariants:

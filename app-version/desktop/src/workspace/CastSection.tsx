@@ -33,7 +33,7 @@ export function CastRemote({ status, onChange }: { status: CastStatus; onChange:
       </div>
       {status.kind === "outview" ? (
         <div style={{ fontSize: 12, color: "var(--x-text-2)", lineHeight: 1.5 }}>
-          The TV shows this document's Out-View and follows its viewer in XONE: turn pages and scroll there. ⏱ {clock(elapsed)}
+          The TV shows this document's Out-View and follows its viewer in XMANDE: turn pages and scroll there. ⏱ {clock(elapsed)}
           {target !== null && <> / {clock(target)}</>}
         </div>
       ) : status.kind === "slides" ? (

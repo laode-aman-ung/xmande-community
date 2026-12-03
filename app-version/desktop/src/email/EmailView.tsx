@@ -173,7 +173,7 @@ function ConnectForm({ onConnected, onCancel }: { onConnected: (account: EmailAc
       {provider === "gmail" && (
         <p style={{ margin: 0, fontSize: 12, color: "var(--x-muted)" }}>
           Gmail needs an <b>App Password</b>, not your normal password: Google Account → Security → 2-Step Verification
-          (turn it on) → App passwords → create one for "XONE". Outlook/Hotmail can't be connected this way (Microsoft
+          (turn it on) → App passwords → create one for "XMANDE". Outlook/Hotmail can't be connected this way (Microsoft
           only allows sign-in with OAuth there).
         </p>
       )}

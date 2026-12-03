@@ -1,4 +1,4 @@
-/** Connected cars through Home Assistant (agent-core /cars, per XONE user). */
+/** Connected cars through Home Assistant (agent-core /cars, per XMANDE user). */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export type CarRisk = "low" | "ask";

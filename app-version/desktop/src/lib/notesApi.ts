@@ -1,4 +1,4 @@
-/** Keep notes (title-bar popup), stored per XONE user in agent-core. */
+/** Keep notes (title-bar popup), stored per XMANDE user in agent-core. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export const NOTE_COLORS = ["default", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "gray"] as const;

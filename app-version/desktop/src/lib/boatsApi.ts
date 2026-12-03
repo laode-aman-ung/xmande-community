@@ -1,4 +1,4 @@
-/** Robot boats (agent-core /boats, per XONE user): ArduPilot/PX4 over MAVLink. */
+/** Robot boats (agent-core /boats, per XMANDE user): ArduPilot/PX4 over MAVLink. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export interface Boat {

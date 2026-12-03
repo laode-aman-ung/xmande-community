@@ -1,11 +1,11 @@
-/** localStorage kept apart per XONE user, for small personal data with no backend of its
+/** localStorage kept apart per XMANDE user, for small personal data with no backend of its
  * own (calendar events, alarms, the timer, the briefing's home city). Everyone signing in
- * to XONE on this machine shares one browser profile, so a plain key would show one
+ * to XMANDE on this machine shares one browser profile, so a plain key would show one
  * user's calendar to the next.
  *
  * Signed out, nothing is read or written. Data saved under the old shared key, from
  * before this existed, moves to whichever user reads it first, and then the shared key
- * is gone — on a machine with one XONE user that's simply their data. */
+ * is gone — on a machine with one XMANDE user that's simply their data. */
 
 let storageUserId: number | null = null;
 

@@ -1,11 +1,11 @@
-# XONE App User Guide
+# XMANDE App User Guide
 
-This guide explains how to use all features of **XONE App** (`app-version/`): **Assistant**, **Sidebar**, **Connectors**, **Actuators**, and every built-in **App-in**.
+This guide explains how to use all features of **XMANDE App** (`app-version/`): **Assistant**, **Sidebar**, **Connectors**, **Actuators**, and every built-in **App-in**.
 
 ---
 
-## 1. Running XONE
-1. Launch **XONE** from the Start Menu, Desktop shortcut, or [`Launch-XONE.bat`](../Launch-XONE.bat).
+## 1. Running XMANDE
+1. Launch **XMANDE** from the Start Menu, Desktop shortcut, or [`Launch-XMANDE.bat`](../Launch-XMANDE.bat).
 2. On first launch, sign in using your phone number (dev mode displays the OTP code directly on screen) or Telegram if configured.
 3. Open **Settings** (⚙️ icon) to choose your LLM provider (local **Ollama / LM Studio** or cloud APIs such as Anthropic, OpenAI, Gemini, DeepSeek, etc.) and enter an API key if needed.
 
@@ -26,7 +26,7 @@ Click **Connectors** in the sidebar to view connected services (the numeric badg
   - **Google Drive**: Enabled automatically after Google sign-in in **Email**, allowing Assistant to read Docs, Sheets, Slides, and PDFs.
   - **Telegram**: Connect your Telegram account to read/send messages and import contacts.
   - **WhatsApp**: Connect WhatsApp Business (Meta Cloud API) for LLM-assisted business messaging automation.
-  - **Google Chrome**: Dedicated XONE Chrome profile for Google login sessions.
+  - **Google Chrome**: Dedicated XMANDE Chrome profile for Google login sessions.
 - **MCP Servers**: Shows **connected** MCP servers. Click **+ Add / Manage MCP servers** to add or enable MCP servers (`Filesystem`, `Fetch`, `GitHub`, `SQLite`, `Remote server`, `rclone`, or custom) via **Settings**.
 
 ---
@@ -50,15 +50,15 @@ Click **Actuators** in the sidebar to see devices Assistant can control, or clic
 - **Calendar**: Manage daily/weekly agendas and events.
 
 ### B. Communication
-> **Note:** **Message**, **Call**, and **Meeting** can only be used with contacts saved in **Contacts** (XONE Contacts).
+> **Note:** **Message**, **Call**, and **Meeting** can only be used with contacts saved in **Contacts** (XMANDE Contacts).
 - **Contacts**:
-  - Use **Import from Telegram** to match Telegram contacts with XONE users by phone number.
+  - Use **Import from Telegram** to match Telegram contacts with XMANDE users by phone number.
   - Click **+ Contact** in the **Contact Profiles** panel to add/edit full profiles (name, phone, email, Telegram, WhatsApp, preferred channel, and notes for Assistant context).
 - **Message**: Pick a contact from the dropdown and click **Open message** for 1:1 messaging.
 - **Call**: Pick a contact, click **Join room**, then click **Call** for 1:1 WebRTC voice/video calls.
 - **Meeting**: Ensure you have contacts in **Contacts**, enter a room name, and click **Join** for multi-participant video meetings (supports Mute, Camera off, and Share screen). Only saved contacts can join as participants.
 - **Email**: Read, search, reply, and manage your Gmail or IMAP/SMTP inbox.
-- **Telegram**: Access Telegram chats, groups, and channels directly from XONE.
+- **Telegram**: Access Telegram chats, groups, and channels directly from XMANDE.
 - **WhatsApp**: Manage and automate WhatsApp Business messages via Meta Cloud API.
 
 ### C. Office & Documents
@@ -87,7 +87,7 @@ Click **Actuators** in the sidebar to see devices Assistant can control, or clic
   - Once recorded, play it back, save to `.webm` (**Save…**), or transcribe speech to text locally (**Transcribe**).
 
 ### F. Tools & Utilities
-- **Browser**: Built-in browser inside XONE for web research and page automation by Assistant.
+- **Browser**: Built-in browser inside XMANDE for web research and page automation by Assistant.
 - **Terminal**: Run shell commands directly in the active workspace directory.
 - **Workstations**:
   1. Add a workstation with **Name**, **Host/IP**, **Port** (`22`), **Username**, and **Identity file** (SSH key) — plus **Worker URL** (`http://<IP>:8770`) & **Worker Token** if running `xone_agent.worker_daemon`.

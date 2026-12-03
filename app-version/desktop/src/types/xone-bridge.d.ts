@@ -1,5 +1,5 @@
 export interface XoneBridge {
-  /** Secret agent-core requires on every request (X-XONE-Token header). */
+  /** Secret agent-core requires on every request (X-XMANDE-Token header). */
   agentToken: string;
   /** Host OS platform from Electron (e.g. "win32", "darwin", "linux"). */
   platform?: string;
@@ -9,10 +9,10 @@ export interface XoneBridge {
   selectSavePath(defaultName: string, filters?: { name: string; extensions: string[] }[]): Promise<string | null>;
   openExternal(url: string): Promise<void>;
   openPath(filePath: string): Promise<string>;
-  /** The Assistant's work in the user's real Chrome (dedicated XONE profile). */
+  /** The Assistant's work in the user's real Chrome (dedicated XMANDE profile). */
   chrome: {
     status(userId: number): Promise<{ available: boolean; state: "controlled" | "signing-in" | "closed" }>;
-    /** Opens the XONE Chrome profile as ordinary, uncontrolled Chrome on Google's sign-in page. */
+    /** Opens the XMANDE Chrome profile as ordinary, uncontrolled Chrome on Google's sign-in page. */
     signIn(userId: number): Promise<void>;
     open(userId: number, url: string): Promise<{ url: string; title: string }>;
     evaluate(userId: number, expression: string, userGesture?: boolean): Promise<unknown>;

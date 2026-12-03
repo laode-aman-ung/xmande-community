@@ -5,7 +5,7 @@
  * xone_server is run separately.
  *
  * The window has no native frame/menu bar at all (`frame: false`) — the
- * renderer draws its own title bar (XONE / View / Window + window controls,
+ * renderer draws its own title bar (XMANDE / View / Window + window controls,
  * all in one row). Clicking one of those menu buttons still opens a real
  * native dropdown via `Menu.popup()`, positioned under the button.
  */
@@ -65,7 +65,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "xone-desktop"));
 app.setAppUserModelId("com.xone.desktop"); // Windows needs this for notifications to show
 
 const AGENT_DEV_SERVER_URL = "http://127.0.0.1:5173";
-const HIDDEN_ARG = "--hidden"; // passed when Windows starts XONE at login
+const HIDDEN_ARG = "--hidden"; // passed when Windows starts XMANDE at login
 // agent-core can read files and run commands, and any web page can reach
 // 127.0.0.1 — so it only accepts requests carrying this per-launch secret, which
 // goes to agent-core via its environment and to our own pages via the preload.
@@ -101,7 +101,7 @@ app.on("web-contents-created", (_event, contents) => {
   }
   if (contents.getType() === "webview") {
     // "Sign in with Google" and similar flows open a popup that must share the
-    // page's (per-XONE-user) web session, or the sign-in wouldn't carry over.
+    // page's (per-XMANDE-user) web session, or the sign-in wouldn't carry over.
     contents.setWindowOpenHandler(() => ({
       action: "allow",
       overrideBrowserWindowOptions: {
@@ -144,10 +144,10 @@ const LOGIN_ITEM = { args: [HIDDEN_ARG] };
 
 function createTray(): void {
   tray = new Tray(nativeImage.createFromPath(appIconPath()).resize({ width: 16, height: 16 }));
-  tray.setToolTip("XONE");
+  tray.setToolTip("XMANDE");
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "Open XONE", click: showMainWindow },
+      { label: "Open XMANDE", click: showMainWindow },
       { type: "separator" },
       {
         label: "Start at login",
@@ -159,7 +159,7 @@ function createTray(): void {
       },
       { type: "separator" },
       {
-        label: "Quit XONE",
+        label: "Quit XMANDE",
         click: () => {
           isQuitting = true;
           app.quit();
@@ -251,7 +251,7 @@ function spawnBackends(): void {
       XONE_DATA_DIR: dataDir,
       XONE_DATABASE_URL: `sqlite:///${dbPath}`,
       XONE_AGENT_TOKEN: AGENT_TOKEN,
-      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xone.ladeep.id",
+      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xmande.ladeep.id",
     };
     spawnBundledBackend("xone-agent", env);
     spawnBundledBackend("xone-server", env);
@@ -278,7 +278,7 @@ function createWindow(): void {
     // The size the window restores to; it opens maximized (below).
     width: 1280,
     height: 860,
-    title: "XONE",
+    title: "XMANDE",
     frame: false,
     show: false,
     icon: appIconPath(),
@@ -296,7 +296,7 @@ function createWindow(): void {
   mainWindow = win;
   attachDockWindowListeners(win);
 
-  // XONE opens full screen (maximized, taskbar still visible). Started hidden at login,
+  // XMANDE opens full screen (maximized, taskbar still visible). Started hidden at login,
   // it maximizes the first time it's shown from the tray.
   if (startHidden) {
     win.once("show", () => win.maximize());
@@ -331,7 +331,7 @@ function createWindow(): void {
       }
       template.push({ type: "separator" });
       template.push({
-        label: "Ask XONE Assistant",
+        label: "Ask XMANDE Assistant",
         click: () => win.webContents.send("text-context-action", { action: "ask", text: selected }),
       });
       template.push({
@@ -447,7 +447,7 @@ ${call === "check"
 }
 
 ipcMain.handle("hello-available", async () => (await windowsHello("check")) === "Available");
-ipcMain.handle("hello-verify", async (_e, message: string) => (await windowsHello("verify", String(message || "Sign in to XONE"))) === "Verified");
+ipcMain.handle("hello-verify", async (_e, message: string) => (await windowsHello("verify", String(message || "Sign in to XMANDE"))) === "Verified");
 
 const deviceKeysFile = () => path.join(app.getPath("userData"), "device-keys.json");
 
@@ -470,7 +470,7 @@ ipcMain.handle("device-key-save", async (_e, phone: string, key: string) => {
 ipcMain.handle("device-key-unlock", async (_e, phone: string) => {
   const sealed = (await readDeviceKeys())[String(phone)];
   if (!sealed) return null;
-  if ((await windowsHello("verify", "Sign in to XONE")) !== "Verified") return null;
+  if ((await windowsHello("verify", "Sign in to XMANDE")) !== "Verified") return null;
   return safeStorage.decryptString(Buffer.from(sealed, "base64"));
 });
 
@@ -495,7 +495,7 @@ ipcMain.handle(
 ipcMain.handle("open-external", (_event, url: string) => shell.openExternal(url));
 ipcMain.handle("open-path", (_event, filePath: string) => shell.openPath(filePath));
 
-// Tahap B: the Assistant's work in the user's real Chrome (dedicated XONE profile per user;
+// Tahap B: the Assistant's work in the user's real Chrome (dedicated XMANDE profile per user;
 // see chromeControl.ts). Only our own window's renderer can call these.
 const chromeProfilesRoot = () => path.join(app.getPath("userData"), "chrome-profiles");
 ipcMain.handle("chrome-status", (_event, userId: number) => ({
@@ -591,7 +591,7 @@ ipcMain.handle("window-close", (event) => {
   BrowserWindow.fromWebContents(event.sender)?.close();
 });
 
-/** The monitor XONE's own window isn't on (the projector / second screen), if there is one. */
+/** The monitor XMANDE's own window isn't on (the projector / second screen), if there is one. */
 function secondDisplay(): Electron.Display | null {
   const all = screen.getAllDisplays();
   if (all.length < 2) return null;
@@ -676,7 +676,7 @@ ipcMain.handle("open-share-window", async (_event, payload: { title: string; htm
   const isDisplay2 = payload.target === "display2";
   const sharePath = path.join(os.tmpdir(), isDisplay2 ? "xone-share-display2.html" : "xone-share-view.html");
   await fs.writeFile(sharePath, payload.html, "utf-8");
-  const title = `XONE Share${isDisplay2 ? " (Display #2)" : ""} — ${payload.title || "App-In"}`;
+  const title = `XMANDE Share${isDisplay2 ? " (Display #2)" : ""} — ${payload.title || "App-In"}`;
 
   let targetWin = isDisplay2 ? display2Window : shareWindow;
   if (targetWin && !targetWin.isDestroyed()) {
@@ -813,8 +813,8 @@ function resolveDocPath(relFromRepo: string, packagedName: string): string {
 function showAboutDialog(win: BrowserWindow): void {
   void dialog.showMessageBox(win, {
     type: "info",
-    title: "About XONE",
-    message: "XONE",
+    title: "About XMANDE",
+    message: "XMANDE",
     detail: [
       `Version: ${app.getVersion()}`,
       `Electron: ${process.versions.electron}`,
@@ -829,9 +829,9 @@ function showAboutDialog(win: BrowserWindow): void {
 function buildMenuTemplate(key: string, win: BrowserWindow, onPick: (action: MenuAction) => void): MenuItemConstructorOptions[] | null {
   if (key === "xone") {
     return [
-      { label: "About XONE", click: () => showAboutDialog(win) },
+      { label: "About XMANDE", click: () => showAboutDialog(win) },
       { type: "separator" },
-      { role: "quit", label: "Quit XONE" },
+      { role: "quit", label: "Quit XMANDE" },
     ];
   }
   if (key === "view") {
@@ -966,7 +966,7 @@ interface AppUpdateState {
 }
 
 const UPDATE_MANIFEST_URL =
-  process.env.XONE_UPDATE_URL || "https://xone.ladeep.id/downloads/version.json";
+  process.env.XONE_UPDATE_URL || "https://xmande.ladeep.id/downloads/version.json";
 
 let appUpdateState: AppUpdateState = { status: "idle" };
 
@@ -1073,7 +1073,7 @@ async function installAppUpdate(): Promise<void> {
     const installerPath =
       process.platform === "linux" && appImagePath
         ? `${appImagePath}.new`
-        : path.join(os.tmpdir(), "XONE-Setup-update.exe");
+        : path.join(os.tmpdir(), "XMANDE-Setup-update.exe");
     const out = createWriteStream(installerPath);
     const reader = res.body.getReader();
     let received = 0;
@@ -1149,7 +1149,7 @@ ipcMain.handle("app-update-check", () => checkForAppUpdate());
 ipcMain.handle("app-update-install", () => installAppUpdate());
 
 app.whenReady().then(() => {
-  void fs.mkdir(path.join(os.homedir(), "XONE"), { recursive: true });
+  void fs.mkdir(path.join(os.homedir(), "XMANDE"), { recursive: true });
 
   // Screen sharing for Meeting: auto-pick the primary screen, no source
   // picker UI (a picker is a reasonable follow-up, not needed for this pass).
@@ -1158,7 +1158,7 @@ app.whenReady().then(() => {
     desktopCapturer.getSources({ types: ["window", "screen"] }).then((sources) => {
       const shareSource =
         activeShareWindows().length > 0
-          ? sources.find((s) => s.name.startsWith("XONE Share"))
+          ? sources.find((s) => s.name.startsWith("XMANDE Share"))
           : undefined;
       const picked = shareSource ?? sources.find((s) => s.id.startsWith("screen:")) ?? sources[0];
       if (picked) callback({ video: picked, audio: "loopback" });
@@ -1190,7 +1190,7 @@ app.whenReady().then(() => {
 });
 
 // The window only hides (see createWindow), so this fires just if it was really
-// destroyed; XONE keeps running in the tray until Quit either way.
+// destroyed; XMANDE keeps running in the tray until Quit either way.
 app.on("window-all-closed", () => {});
 
 app.on("before-quit", () => {

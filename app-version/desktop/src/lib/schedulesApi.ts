@@ -1,4 +1,4 @@
-/** Scheduled & proactive tasks and the Welcome briefing (agent-core, per XONE user). */
+/** Scheduled & proactive tasks and the Welcome briefing (agent-core, per XMANDE user). */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export type ScheduleKind = "daily" | "once" | "interval";

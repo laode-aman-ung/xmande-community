@@ -95,7 +95,7 @@ export default function UserMenu({ username, phoneNumber, onOpenSettings, onSwit
               Hi, {username}!
             </div>
             {phone && <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>{phone}</div>}
-            <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>Signed in to XONE</div>
+            <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>Signed in to XMANDE</div>
           </div>
           <div style={{ borderTop: "1px solid var(--x-border-strong)", padding: "4px 0" }}>
             <Action icon="⚙️" label="Settings" onClick={run(onOpenSettings)} />

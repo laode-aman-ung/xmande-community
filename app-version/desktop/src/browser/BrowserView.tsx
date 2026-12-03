@@ -27,15 +27,15 @@ function waitForStopLoading(webview: WebviewElement): Promise<void> {
   });
 }
 
-/** Each XONE user gets their own persistent web session (cookies, sign-ins): signing in
+/** Each XMANDE user gets their own persistent web session (cookies, sign-ins): signing in
  * to Google once here keeps Gmail, YouTube, Drive and "Sign in with Google" sites signed
- * in across restarts — and another XONE user on this machine never sees those sign-ins. */
+ * in across restarts — and another XMANDE user on this machine never sees those sign-ins. */
 export function webPartitionFor(userId: number): string {
   return `persist:xone-u${userId}`;
 }
 
 /** Where the Assistant's browser commands run: this in-app browser, or the user's real
- * Chrome (a dedicated XONE profile, see electron/chromeControl.ts) for sites that need a
+ * Chrome (a dedicated XMANDE profile, see electron/chromeControl.ts) for sites that need a
  * Google sign-in — Google refuses those inside embedded browsers. */
 type BrowserMode = "in-app" | "chrome";
 const MODE_KEY = "xone.browserMode";
@@ -290,7 +290,7 @@ export default function BrowserView({ userId }: { userId: number }) {
           <button
             onClick={() => setMode("chrome")}
             aria-pressed={mode === "chrome"}
-            title="The Assistant uses Google Chrome (a separate XONE profile), for sites that need a Google sign-in"
+            title="The Assistant uses Google Chrome (a separate XMANDE profile), for sites that need a Google sign-in"
             style={segment(mode === "chrome", "right")}
           >
             Chrome

@@ -2,7 +2,7 @@ export const NO_WORKSPACE_LABEL = "No Workspace";
 
 export function defaultWorkspacePathFromHome(homeDir: string): string {
   const sep = homeDir.includes("\\") ? "\\" : "/";
-  return homeDir.endsWith(sep) ? `${homeDir}XONE` : `${homeDir}${sep}XONE`;
+  return homeDir.endsWith(sep) ? `${homeDir}XMANDE` : `${homeDir}${sep}XMANDE`;
 }
 
 function normalizePathKey(p: string): string {

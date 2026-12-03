@@ -1,11 +1,11 @@
 /**
- * Settings → Profil Pengguna: the XONE account.
+ * Settings → Profil Pengguna: the XMANDE account.
  *
  * - Nomor kontak: Phone 1 is the sign-in number and the account's ID (WhatsApp-style; changing
  *   it needs a code sent to the new number), Phone 2, 3… are extra numbers (＋ to add).
  * - Email: one or more (＋ to add); the first is the main one.
  * - Mode autentikasi: a code, a PIN, a password, or the fingerprint (Windows Hello on this PC).
- * - Nama: how XONE and contacts see you.
+ * - Nama: how XMANDE and contacts see you.
  * - Informasi lain: free text about the user, edited here or kept up to date by the Assistant.
  */
 import { type CSSProperties, useEffect, useState } from "react";
@@ -260,7 +260,7 @@ export default function AccountProfileSection() {
 
       <h3 style={{ marginTop: 18 }}>Additional Info</h3>
       <div style={card}>
-        <span style={hint}>Other details about you for XONE to remember (work, habits, preferences…). You can edit this yourself, and Assistant also updates it as you chat.</span>
+        <span style={hint}>Other details about you for XMANDE to remember (work, habits, preferences…). You can edit this yourself, and Assistant also updates it as you chat.</span>
         <textarea rows={8} value={info} onChange={(e) => setInfo(e.target.value)} placeholder="e.g., Computational chemistry researcher in Gorontalo. Team meeting every Monday at 9 AM." />
         <div style={{ ...row, justifyContent: "space-between" }}>
           <span style={hint}>{infoMeta}</span>
@@ -321,7 +321,7 @@ export function AccountAuthSection() {
     }
     setBusy(true);
     try {
-      if (mode === "fingerprint" && !(await window.xone.helloVerify("Enable fingerprint sign-in on XONE"))) {
+      if (mode === "fingerprint" && !(await window.xone.helloVerify("Enable fingerprint sign-in on XMANDE"))) {
         throw new Error("Fingerprint was not confirmed by Windows Hello.");
       }
       const now = await setAuthMode(token, account.phone_number, {
@@ -348,7 +348,7 @@ export function AccountAuthSection() {
   return (
     <section>
       <div style={card}>
-        <span style={hint}>How you sign in to XONE after entering your login phone number. A verification code can always be used as a backup if you forget.</span>
+        <span style={hint}>How you sign in to XMANDE after entering your login phone number. A verification code can always be used as a backup if you forget.</span>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
           {AUTH_MODES.map((m) => {
             const disabled = m.id === "fingerprint" && helloOk === false;

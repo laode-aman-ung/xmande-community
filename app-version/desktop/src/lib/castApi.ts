@@ -1,4 +1,4 @@
-/** Cast to TV (agent-core /cast, per XONE user): Chromecast, Google TV, TVs with Chromecast built-in. */
+/** Cast to TV (agent-core /cast, per XMANDE user): Chromecast, Google TV, TVs with Chromecast built-in. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export interface CastDevice {

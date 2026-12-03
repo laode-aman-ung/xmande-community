@@ -3,8 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "xoneBuild": "20261202-2215",
-  "description": "XONE unified desktop app: coding agent + chat + mail + calls",
-  "homepage": "https://xone.ladeep.id",
+  "description": "XMANDE unified desktop app: coding agent + chat + mail + calls",
+  "homepage": "https://xmande.ladeep.id",
   "author": "La Ode Aman <laode_aman@ung.ac.id>",
   "main": "dist-electron/main.js",
   "type": "commonjs",
@@ -28,7 +28,7 @@
   },
   "build": {
     "appId": "com.xone.desktop",
-    "productName": "XONE",
+    "productName": "XMANDE",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -69,7 +69,7 @@
       "category": "Utility",
       "desktop": {
         "entry": {
-          "Name": "XONE",
+          "Name": "XMANDE",
           "Comment": "The Agentic Personal OS for Active Humans"
         }
       }
@@ -80,7 +80,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "XONE",
+      "shortcutName": "XMANDE",
       "runAfterFinish": true
     }
   },

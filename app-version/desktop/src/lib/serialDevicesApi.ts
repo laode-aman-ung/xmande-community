@@ -1,4 +1,4 @@
-/** Serial (USB COM port) ports and saved serial devices (agent-core, per XONE user). */
+/** Serial (USB COM port) ports and saved serial devices (agent-core, per XMANDE user). */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 import type { MqttRisk } from "./mqttDevicesApi";
 

@@ -54,7 +54,7 @@ function DroneRow({ drone, onChanged }: { drone: Drone; onChanged: () => void })
         <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Refresh" onClick={() => void load()}>
           ↻
         </button>
-        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove from XONE" onClick={() => setConfirm("remove")}>
+        <button type="button" style={{ ...chip, padding: "2px 6px", background: "transparent", color: "var(--x-text-2)" }} title="Remove from XMANDE" onClick={() => setConfirm("remove")}>
           ✕
         </button>
       </div>
@@ -158,7 +158,7 @@ function DroneRow({ drone, onChanged }: { drone: Drone; onChanged: () => void })
           <span style={{ flex: 1 }}>
             {confirm === "emergency"
               ? "Motors stop at once and the drone FALLS. Only if it's about to hit someone — otherwise use Land."
-              : `Remove ${drone.name} from XONE?`}
+              : `Remove ${drone.name} from XMANDE?`}
           </span>
           <button
             type="button"

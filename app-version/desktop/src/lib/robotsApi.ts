@@ -1,4 +1,4 @@
-/** Robots (agent-core /robots, per XONE user): ROS 2 over Wi-Fi, or bus servos on a serial port. */
+/** Robots (agent-core /robots, per XMANDE user): ROS 2 over Wi-Fi, or bus servos on a serial port. */
 import { AGENT_BASE, agentFetch, parseJsonOrThrow } from "./api";
 
 export type RobotKind = "ros2" | "servo" | "car";
