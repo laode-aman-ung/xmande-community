@@ -19,16 +19,16 @@
     "build:backends": "node scripts/build-backends.mjs",
     "dist": "npm run build && electron-builder --win",
     "dist:full": "npm run build:backends && npm run dist",
-    "dist:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run build:backends && npm run build && electron-builder --win -c.appId=com.xmande.community -c.productName=\\\"XMANDE Community\\\" -c.nsis.shortcutName=\\\"XMANDE Community\\\" -c.win.icon=build/icon-community.ico', {stdio:'inherit'})\"",
-    "dist:pro": "node -e \"process.env.VITE_XONE_EDITION='pro'; require('node:child_process').execSync('npm run dist:full', {stdio:'inherit'})\"",
+    "dist:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:full', {stdio:'inherit'})\"",
+    "dist:pro": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:full', {stdio:'inherit'})\"",
     "dist:linux": "npm run build:backends && npm run build && electron-builder --linux",
-    "dist:linux:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run build:backends && npm run build && electron-builder --linux -c.appId=com.xmande.community -c.productName=\\\"XMANDE Community\\\" -c.linux.icon=build/icon-community.png', {stdio:'inherit'})\"",
-    "dist:linux:pro": "node -e \"process.env.VITE_XONE_EDITION='pro'; require('node:child_process').execSync('npm run dist:linux', {stdio:'inherit'})\"",
+    "dist:linux:community": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:linux', {stdio:'inherit'})\"",
+    "dist:linux:pro": "node -e \"process.env.VITE_XONE_EDITION='community'; require('node:child_process').execSync('npm run dist:linux', {stdio:'inherit'})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p electron/tsconfig.json --noEmit"
   },
   "build": {
-    "appId": "com.xmande.pro",
-    "productName": "XMANDE",
+    "appId": "com.xmande.community",
+    "productName": "XMANDE Community",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -62,18 +62,18 @@
     ],
     "win": {
       "target": "nsis",
-      "icon": "build/icon.ico"
+      "icon": "build/icon-community.ico"
     },
     "linux": {
       "target": [
         "AppImage",
         "deb"
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon-community.png",
       "category": "Utility",
       "desktop": {
         "entry": {
-          "Name": "XMANDE",
+          "Name": "XMANDE Community",
           "Comment": "The Agentic Personal OS for Active Humans"
         }
       }
@@ -84,7 +84,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "XMANDE",
+      "shortcutName": "XMANDE Community",
       "runAfterFinish": true
     }
   },
