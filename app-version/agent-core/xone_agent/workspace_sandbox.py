@@ -3,7 +3,7 @@
 1. Isolated per-session scratch directory (`XONE_SCRATCH_DIR`, `TMP`, `TEMP`, `TMPDIR`)
    so one-off scripts and temp artifacts never clutter the user's project folder.
 2. Filesystem write boundary check keeping `write_file` / `edit_file` inside the active
-   workspace (or the session scratch dir / XONE data dir).
+   workspace (or the session scratch dir / XMANDE data dir).
 3. Command safety guard blocking catastrophic system-wide destructive shell commands.
 """
 
@@ -54,13 +54,13 @@ def is_within_allowed_write_roots(
     cwd: str | None,
     session_key: str = "",
 ) -> tuple[bool, str]:
-    """Ensure file writes stay inside the active workspace, session scratch dir, or XONE data dir."""
+    """Ensure file writes stay inside the active workspace, session scratch dir, or XMANDE data dir."""
     try:
         resolved = target.resolve()
     except OSError:
         resolved = target.absolute()
 
-    workspace_root = (Path(cwd) if cwd else (Path.home() / "XONE")).resolve()
+    workspace_root = (Path(cwd) if cwd else (Path.home() / "XMANDE")).resolve()
     scratch_root = scratch_dir_for(session_key).resolve()
     xone_data_root = data_dir().resolve()
 

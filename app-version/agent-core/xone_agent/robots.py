@@ -1,4 +1,4 @@
-"""Robots (humanoids and other moving machines), per XONE user.
+"""Robots (humanoids and other moving machines), per XMANDE user.
 
 A robot is reached one of two ways:
 

@@ -1,4 +1,4 @@
-"""XONE's Telegram integration, via Telethon.
+"""XMANDE's Telegram integration, via Telethon.
 
 Uses Telegram's own published client API (an `api_id`/`api_hash` pair from
 my.telegram.org) over MTProto — the same sanctioned access third-party
@@ -31,7 +31,7 @@ _SESSION_KEY = "telegram_session"
 
 
 def _get_app_credentials() -> tuple[str | None, str | None]:
-    """App-level Telegram API id/hash (owned by the XONE app/developer, not per end-user)."""
+    """App-level Telegram API id/hash (owned by the XMANDE app/developer, not per end-user)."""
     api_id = (
         read_dotenv_value("XONE_TELEGRAM_API_ID", "TELEGRAM_API_ID")
         or get_api_key(_API_ID_KEY)
@@ -54,7 +54,7 @@ def _session_key(user_id: int | None) -> str:
 
 
 class TelegramNotConfigured(RuntimeError):
-    """No api_id/api_hash saved yet (XONE Settings)."""
+    """No api_id/api_hash saved yet (XMANDE Settings)."""
 
 
 class TelegramNotLoggedIn(RuntimeError):
@@ -83,7 +83,7 @@ def _credentials() -> tuple[int, str]:
     api_id, api_hash = _get_app_credentials()
     if not api_id or not api_hash:
         raise TelegramNotConfigured(
-            "Telegram is not configured in this XONE build (set XONE_TELEGRAM_API_ID & XONE_TELEGRAM_API_HASH)."
+            "Telegram is not configured in this XMANDE build (set XONE_TELEGRAM_API_ID & XONE_TELEGRAM_API_HASH)."
         )
     return int(api_id), api_hash
 
@@ -180,7 +180,7 @@ async def list_contacts(user_id: int | None = None) -> list[dict[str, Any]]:
     """The user's real Telegram address book (name + phone), for the Contacts
     "Import from Telegram" action. Only entries with a phone number are
     returned — Telegram only exposes one when the contact shared it or it was
-    added by phone number, and a phone number is what XONE's own Contacts are
+    added by phone number, and a phone number is what XMANDE's own Contacts are
     matched by."""
     async with logged_in_client(user_id=user_id) as client:
         result = await client(GetContactsRequest(hash=0))

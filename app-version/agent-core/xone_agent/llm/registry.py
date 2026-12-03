@@ -39,9 +39,7 @@ def _register_builtin() -> None:
     from .ollama_provider import OllamaProvider
     from .openai_compat import OPENAI_COMPAT_PRESETS, make_openai_compat_provider
     from .openai_provider import OpenAIProvider
-    from .xone_pro_provider import XoneProProvider
 
-    register("xone_pro", XoneProProvider)
     register("ollama", OllamaProvider)
     register("anthropic", AnthropicProvider)
     register("deepseek", DeepSeekProvider)

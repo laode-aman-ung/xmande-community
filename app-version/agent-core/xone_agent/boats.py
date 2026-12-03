@@ -1,4 +1,4 @@
-"""Robot boats (USVs), per XONE user: ArduPilot Rover with the boat frame (or PX4) over
+"""Robot boats (USVs), per XMANDE user: ArduPilot Rover with the boat frame (or PX4) over
 MAVLink — a telemetry radio on a COM port, or UDP/TCP. RC boat kits (ESP32/Arduino) are
 car-kit robots instead (robots.py, body="boat"), and ROS boats are ROS robots.
 

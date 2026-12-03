@@ -1,4 +1,4 @@
-"""The actuator activity log: every action XONE takes on a device, per XONE user.
+"""The actuator activity log: every action XMANDE takes on a device, per XMANDE user.
 
 Who asked (the Assistant, or the user's own click), when, on which actuator, and what
 happened — shown under "Recent activity" in the Actuators popup. Kept to the last

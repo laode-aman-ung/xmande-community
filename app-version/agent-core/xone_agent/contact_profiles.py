@@ -1,4 +1,4 @@
-"""Local Living Contact Profiles: rich multi-channel contact memory per XONE user."""
+"""Local Living Contact Profiles: rich multi-channel contact memory per XMANDE user."""
 
 from __future__ import annotations
 

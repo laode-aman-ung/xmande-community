@@ -1,6 +1,6 @@
 """Real email (IMAP to read, SMTP to send) for the Email app and the Assistant.
 
-A XONE user can connect more than one account at once (e.g. a personal Gmail +
+A XMANDE user can connect more than one account at once (e.g. a personal Gmail +
 a work Gmail + a Yahoo account). Non-secret account metadata lives in a JSON
 index file per user (`email_accounts_<uID>.json`, under XONE_DATA_DIR — same
 shape as mcp_store.py's server list); each account's password lives separately

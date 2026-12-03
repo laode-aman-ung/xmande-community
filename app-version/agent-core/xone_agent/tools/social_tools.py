@@ -25,7 +25,7 @@ _TIMEOUT_S = 10.0
 class ReadConversationTool(Tool):
     name = "read_conversation"
     description = (
-        "Read recent messages from XONE's Chat app (and Mail) with saved contacts. "
+        "Read recent messages from XMANDE's Chat app (and Mail) with saved contacts. "
         "Pass 'contact' (display name or username) to read history with one specific person, "
         "or omit 'contact' to check the latest chat messages across all saved contacts "
         "(use this whenever the user says 'check chat', 'periksa chat', 'cek pesan', etc.). "
@@ -65,7 +65,7 @@ class ReadConversationTool(Tool):
 
             if not query:
                 if not contacts:
-                    return "No saved contacts found in XONE Chat."
+                    return "No saved contacts found in XMANDE Chat."
                 all_msgs: list[tuple[str, str, dict[str, Any]]] = []
                 for c in contacts:
                     uname = c["username"]
@@ -78,7 +78,7 @@ class ReadConversationTool(Tool):
                     names = ", ".join(c["display_name"] for c in contacts)
                     return f"No chat messages yet with any saved contact ({names})."
                 all_msgs.sort(key=lambda item: item[2].get("created_at", ""))
-                lines = ["Recent messages in XONE Chat (across all saved contacts):", ""]
+                lines = ["Recent messages in XMANDE Chat (across all saved contacts):", ""]
                 for display_name, uname, m in all_msgs[-_MAX_ITEMS:]:
                     lines.append(
                         f"[{m['created_at']}] ({display_name} / {uname}) {m['from']} -> {m['to']}: {m['content']}"
@@ -144,7 +144,7 @@ class ReadConversationTool(Tool):
 class AddContactTool(Tool):
     name = "add_contact"
     description = (
-        "Stage adding a XONE user to the user's Contacts list by showing a confirmation card in the UI. "
+        "Stage adding a XMANDE user to the user's Contacts list by showing a confirmation card in the UI. "
         "Never adds a contact silently — the user reviews the phone number and display name and clicks Add Contact."
     )
     parameters = {
@@ -152,7 +152,7 @@ class AddContactTool(Tool):
         "properties": {
             "phone_number": {
                 "type": "string",
-                "description": "Phone number of the XONE user to add.",
+                "description": "Phone number of the XMANDE user to add.",
             },
             "display_name": {
                 "type": "string",
@@ -172,7 +172,7 @@ class AddContactTool(Tool):
 class LookupContactProfileTool(Tool):
     name = "lookup_contact_profile"
     description = (
-        "Search local Living Contact Profiles (multi-channel identities: email, Telegram, phone, XONE username, "
+        "Search local Living Contact Profiles (multi-channel identities: email, Telegram, phone, XMANDE username, "
         "organization, role, preferred_channel, tags, notes, and last interaction topic)."
     )
     parameters = {
@@ -204,7 +204,7 @@ class UpsertContactProfileTool(Tool):
         "properties": {
             "display_name": {"type": "string", "description": "Contact name."},
             "phone_number": {"type": "string", "description": "Phone number."},
-            "xone_username": {"type": "string", "description": "XONE username if known."},
+            "xone_username": {"type": "string", "description": "XMANDE username if known."},
             "email": {"type": "string", "description": "Email address."},
             "telegram": {"type": "string", "description": "Telegram handle or ID."},
             "organization": {"type": "string", "description": "Company/organization."},

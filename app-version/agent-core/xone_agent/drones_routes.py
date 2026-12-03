@@ -1,4 +1,4 @@
-"""FastAPI routes for drones (drones.py), per signed-in XONE user: the user's own clicks.
+"""FastAPI routes for drones (drones.py), per signed-in XMANDE user: the user's own clicks.
 The emergency motor stop lives only here, never as an Assistant tool."""
 
 from __future__ import annotations

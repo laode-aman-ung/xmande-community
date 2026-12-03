@@ -3,7 +3,7 @@
 Search uses DuckDuckGo (via the `ddgs` package, no API key); weather uses
 Open-Meteo's free geocoding + forecast APIs (no key). fetch_url only reaches
 public internet hosts: a page's text could try to steer the model into
-requesting XONE's own local servers (127.0.0.1) or the LAN, so those are refused,
+requesting XMANDE's own local servers (127.0.0.1) or the LAN, so those are refused,
 including through redirects.
 """
 
@@ -24,7 +24,7 @@ _TIMEOUT_S = 15.0
 _MAX_PAGE_BYTES = 2_000_000
 _MAX_PAGE_CHARS = 15000
 _MAX_REDIRECTS = 5
-_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) XONE-Assistant/0.1"
+_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) XMANDE-Assistant/0.1"
 
 
 # --- web_search ---------------------------------------------------------------

@@ -73,10 +73,6 @@ const MODE_STORAGE_KEY = "xone.assistantMode";
 
 const VALID_APPS = new Set<AppTab>([
   "assistant",
-  "chat",
-  "contacts",
-  "calls",
-  "meeting",
   "terminal",
   "browser",
   "markdown",

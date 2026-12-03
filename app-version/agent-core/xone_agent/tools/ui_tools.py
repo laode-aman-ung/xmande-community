@@ -1,4 +1,4 @@
-"""Tools that open/control a native XONE app in the renderer.
+"""Tools that open/control a native XMANDE app in the renderer.
 
 Unlike BashTool, these don't do real work in Python — agent-core has no
 access to the Electron renderer. Each tool's `run()` just returns a short
@@ -190,7 +190,7 @@ class RequestSecretTool(Tool):
         "secret you don't have, instead of asking in plain chat or via an ask_question option "
         "(neither can actually collect one, and typed-in-chat secrets would sit in the "
         "conversation history in plain text). 'purpose' controls what happens to it: "
-        "'store_api_key' saves it as that provider's API key through XONE's existing "
+        "'store_api_key' saves it as that provider's API key through XMANDE's existing "
         "keyring-backed Settings store (needs 'provider', e.g. 'openai', 'anthropic'); 'stdin' "
         "writes it straight into a specific running background task's input — e.g. answering a "
         "sudo password prompt a command is blocked on (needs 'task_id' from "
@@ -237,7 +237,7 @@ _APP_NAMES = [
 class OpenAppTool(Tool):
     name = "open_app"
     description = (
-        "Open one of XONE's native apps for the user, optionally pre-filling who to "
+        "Open one of XMANDE's native apps for the user, optionally pre-filling who to "
         "chat or call with. This shows a card with an Open button — it doesn't switch "
         "the screen away from the chat on its own, the user clicks it."
     )
@@ -264,7 +264,7 @@ class OpenAppTool(Tool):
 class OpenFileTool(Tool):
     name = "open_file"
     description = (
-        "Open a specific file in one of XONE's viewers/editors (PDF, Image, Notepad, Markdown, or "
+        "Open a specific file in one of XMANDE's viewers/editors (PDF, Image, Notepad, Markdown, or "
         "Slides). Use this when the user names a file or after creating a file (such as an .html "
         "slide deck for Slides). This shows a card with an Open button (auto-opens in Auto mode)."
     )
@@ -431,7 +431,7 @@ class UpdateOpenAppTool(Tool):
 class RunInTerminalTool(Tool):
     name = "run_in_terminal"
     description = (
-        "Open XONE's Terminal app and execute a shell command visibly inside the Terminal for the user."
+        "Open XMANDE's Terminal app and execute a shell command visibly inside the Terminal for the user."
     )
     parameters = {
         "type": "object",
@@ -444,4 +444,4 @@ class RunInTerminalTool(Tool):
 
     async def run(self, arguments: dict[str, Any]) -> str:
         cmd = str(arguments.get("command") or "").strip()
-        return f"Executed command in XONE Terminal: {cmd}"
+        return f"Executed command in XMANDE Terminal: {cmd}"

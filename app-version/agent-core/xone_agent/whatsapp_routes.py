@@ -1,9 +1,9 @@
 """REST endpoints backing the WhatsApp app — credential setup, send, and the Meta webhook.
 
 Most routes here are local-only (127.0.0.1) like everything else in server.py, proven by
-the request's XONE login token (identity.py). The two `/webhook` routes are the one
+the request's XMANDE login token (identity.py). The two `/webhook` routes are the one
 deliberate exception: Meta's servers call them directly from the public internet and carry
-no XONE login token at all, so they're exempted from that check in access.py — see
+no XMANDE login token at all, so they're exempted from that check in access.py — see
 whatsapp_client.py's module docstring and the security note on the POST handler below for
 why that's safe (HMAC signature verification using the user's own App Secret stands in for
 the token here).
@@ -84,7 +84,7 @@ async def verify_webhook(
     hub_challenge: str = Query("", alias="hub.challenge"),
 ) -> Response:
     """Meta calls this once, unauthenticated, when the callback URL/Verify Token is set in
-    the App Dashboard — see module docstring for why no XONE login token is involved."""
+    the App Dashboard — see module docstring for why no XMANDE login token is involved."""
     if hub_mode == "subscribe" and hub_verify_token and whatsapp_client.route_for_verify_token(hub_verify_token):
         return Response(content=hub_challenge, media_type="text/plain")
     raise HTTPException(status_code=403, detail="Verification failed.")
@@ -92,7 +92,7 @@ async def verify_webhook(
 
 @router.post("/webhook")
 async def receive_webhook(request: Request) -> dict[str, str]:
-    """Meta calls this for every inbound message, unauthenticated at the XONE-token layer.
+    """Meta calls this for every inbound message, unauthenticated at the XMANDE-token layer.
 
     SECURITY: the HMAC signature (`X-Hub-Signature-256`, keyed by the owning user's App
     Secret) is verified BEFORE anything in the body is trusted or acted on — that check,
@@ -106,7 +106,7 @@ async def receive_webhook(request: Request) -> dict[str, str]:
         return {"status": "ignored"}
 
     # One POST body is signed by exactly one Meta App's secret and covers every entry
-    # inside it — find the first phone_number_id XONE knows about to know which user (and
+    # inside it — find the first phone_number_id XMANDE knows about to know which user (and
     # therefore which App Secret) this delivery belongs to.
     user_id: int | None = None
     for entry in payload.get("entry") or []:
@@ -120,7 +120,7 @@ async def receive_webhook(request: Request) -> dict[str, str]:
             break
 
     if user_id is None:
-        return {"status": "ignored"}  # Not a phone number any XONE user has configured.
+        return {"status": "ignored"}  # Not a phone number any XMANDE user has configured.
 
     config = whatsapp_client.get_config(user_id)
     signature = request.headers.get("x-hub-signature-256")

@@ -1,8 +1,8 @@
-"""Which XONE user a request comes from — proven, not claimed.
+"""Which XMANDE user a request comes from — proven, not claimed.
 
 Per-user data in agent-core (Telegram session, email account, tasks, expenses)
 used to be picked by a `user_id` the caller simply sent along, so anything that
-could call agent-core could name any user. Now the caller sends the user's XONE
+could call agent-core could name any user. Now the caller sends the user's XMANDE
 login token (`Authorization: Bearer <jwt>`, the same token xone_server issues at
 sign-in) and agent-core asks xone_server whose it is (`GET /auth/me`).
 
@@ -20,7 +20,7 @@ from typing import Annotated, Any
 import httpx
 from fastapi import Depends, HTTPException, Request
 
-SERVER_BASE = os.environ.get("XONE_SERVER_URL", "https://xone.ladeep.id").rstrip("/")
+SERVER_BASE = os.environ.get("XONE_SERVER_URL", "https://xmande.ladeep.id").rstrip("/")
 _RECHECK_AFTER_S = 300
 _TIMEOUT_S = 5.0
 
@@ -48,14 +48,14 @@ async def user_id_for_token(token: str) -> int:
     except httpx.HTTPError as exc:
         if cached:
             return cached[0]
-        raise HTTPException(status_code=503, detail="Can't reach the XONE server to verify your sign-in") from exc
+        raise HTTPException(status_code=503, detail="Can't reach the XMANDE server to verify your sign-in") from exc
     if resp.status_code == 401:
         _cache.pop(token, None)
-        raise HTTPException(status_code=401, detail="Your XONE sign-in is invalid or expired — sign in again")
+        raise HTTPException(status_code=401, detail="Your XMANDE sign-in is invalid or expired — sign in again")
     if resp.status_code != 200:
         if cached:
             return cached[0]
-        raise HTTPException(status_code=503, detail=f"XONE server couldn't verify your sign-in ({resp.status_code})")
+        raise HTTPException(status_code=503, detail=f"XMANDE server couldn't verify your sign-in ({resp.status_code})")
     body: dict[str, Any] = resp.json()
     user_id = int(body["user_id"])
     _cache[token] = (user_id, time.monotonic())
@@ -65,7 +65,7 @@ async def user_id_for_token(token: str) -> int:
 async def current_user_id(request: Request) -> int:
     token = _bearer(request)
     if token is None:
-        raise HTTPException(status_code=401, detail="Sign in to XONE first (no login token was sent)")
+        raise HTTPException(status_code=401, detail="Sign in to XMANDE first (no login token was sent)")
     return await user_id_for_token(token)
 
 

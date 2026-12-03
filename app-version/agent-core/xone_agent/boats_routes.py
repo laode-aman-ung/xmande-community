@@ -1,4 +1,4 @@
-"""FastAPI routes for robot boats (boats.py), per signed-in XONE user: the user's own clicks."""
+"""FastAPI routes for robot boats (boats.py), per signed-in XMANDE user: the user's own clicks."""
 
 from __future__ import annotations
 

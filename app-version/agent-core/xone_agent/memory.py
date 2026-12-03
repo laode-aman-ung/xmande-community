@@ -1,6 +1,6 @@
-"""Claude-style Memory System for XONE (Workspace & Non-Workspace):
+"""Claude-style Memory System for XMANDE (Workspace & Non-Workspace):
 
-1. Instruction files: global `data_dir()/XONE.md` + per-workspace `XONE.md` / `.xone/XONE.md` / `CLAUDE.md`.
+1. Instruction files: global `data_dir()/XMANDE.md` + per-workspace `XMANDE.md` / `.xone/XMANDE.md` / `CLAUDE.md`.
 2. Topic-based persistent memories: global (Non-Workspace) and per-workspace JSON stores.
 3. Cross-thread conversation search index: synced from desktop threads per user.
 4. Auto-compaction: condenses long conversation histories so context windows don't overflow.
@@ -144,11 +144,11 @@ def delete_memory(target_id_or_topic: str, *, scope: str | None = None, cwd: str
     return removed
 
 
-# --- Global & Workspace Instruction Files (XONE.md / CLAUDE.md) ---
+# --- Global & Workspace Instruction Files (XMANDE.md / CLAUDE.md) ---
 
 
 def global_instructions_path() -> Path:
-    return data_dir() / "XONE.md"
+    return data_dir() / "XMANDE.md"
 
 
 def read_global_instructions() -> str:
@@ -165,16 +165,16 @@ def write_global_instructions(content: str) -> str:
 
 
 def load_instruction_files(cwd: str | None = None) -> list[tuple[str, str]]:
-    """Load global XONE.md and workspace XONE.md / .xone/XONE.md / CLAUDE.md."""
+    """Load global XMANDE.md and workspace XMANDE.md / .xone/XMANDE.md / CLAUDE.md."""
     docs: list[tuple[str, str]] = []
     global_text = read_global_instructions()
     if global_text:
-        docs.append(("Global XONE.md", global_text))
+        docs.append(("Global XMANDE.md", global_text))
 
     if cwd:
         root = Path(cwd)
         seen: set[Path] = set()
-        for rel in ("XONE.md", ".xone/XONE.md", "CLAUDE.md"):
+        for rel in ("XMANDE.md", ".xone/XMANDE.md", "CLAUDE.md"):
             candidate = (root / rel).resolve()
             if candidate in seen or not candidate.is_file():
                 continue

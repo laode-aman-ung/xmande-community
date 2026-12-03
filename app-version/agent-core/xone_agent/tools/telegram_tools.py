@@ -26,7 +26,7 @@ class ReadTelegramTool(Tool):
     name = "read_telegram"
     description = (
         "Read Telegram chats, groups, and channels (the user's real Telegram account, via "
-        "XONE's Telegram integration). Pass 'chat' (a chat/group/channel name) to read recent "
+        "XMANDE's Telegram integration). Pass 'chat' (a chat/group/channel name) to read recent "
         "messages there, or omit it to list recent dialogs with unread counts and last message. "
         "Use this whenever the user asks about their Telegram messages/chats/groups/channels. "
         "If 'chat' matches no dialog or several, stop and ask the user to clarify — never guess."

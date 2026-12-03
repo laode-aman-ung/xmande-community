@@ -120,6 +120,25 @@ app.on("web-contents-created", (_event, contents) => {
   }
 });
 
+function getAppEdition(): "community" | "pro" {
+  if (process.env.VITE_XONE_EDITION === "community") return "community";
+  if (process.env.VITE_XONE_EDITION === "pro") return "pro";
+  try {
+    const raw = readFileSync(path.join(__dirname, "edition.txt"), "utf-8").trim();
+    if (raw === "community") return "community";
+  } catch {
+    // ignore
+  }
+  return "pro";
+}
+
+const APP_EDITION = getAppEdition();
+app.setName(APP_EDITION === "community" ? "XMANDE Community" : "XMANDE");
+app.setPath(
+  "userData",
+  path.join(app.getPath("appData"), APP_EDITION === "community" ? "xmande-community" : "xmande-pro"),
+);
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -251,7 +270,7 @@ function spawnBackends(): void {
       XONE_DATA_DIR: dataDir,
       XONE_DATABASE_URL: `sqlite:///${dbPath}`,
       XONE_AGENT_TOKEN: AGENT_TOKEN,
-      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xmande.ladeep.id",
+      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xone.ladeep.id",
     };
     spawnBundledBackend("xone-agent", env);
     spawnBundledBackend("xone-server", env);
@@ -811,15 +830,40 @@ function resolveDocPath(relFromRepo: string, packagedName: string): string {
 }
 
 function showAboutDialog(win: BrowserWindow): void {
+  const edition = APP_EDITION;
+  const isCommunity = edition === "community";
+  const features = isCommunity
+    ? [
+        "Edition: Community (Free · Open Source Apache-2.0)",
+        `Version: ${app.getVersion()}`,
+        "",
+        "Fitur Aktif:",
+        "• AI Workspace, Office, PDF, Whiteboard, OCR & Out-View",
+        "• Input API Key Sendiri (BYOK) & Local AI (Ollama / LM Studio)",
+        "• Integrasi Email, Telegram & WhatsApp",
+        "",
+        "Khusus XMANDE Pro (Tidak tersedia di Community):",
+        "• COMMS (Message, Contacts, Call, Meeting)",
+        "• Managed AI Gateway & Subscription",
+      ]
+    : [
+        "Edition: Pro (Managed AI & Full COMMS)",
+        `Version: ${app.getVersion()}`,
+        "",
+        "Fitur Aktif:",
+        "• Semua fitur Workspace, Office, PDF, OCR & Out-View",
+        "• COMMS (Message, Contacts, Audio/Video Call, Meeting)",
+        "• XMANDE Pro Managed AI (Subscription) & Cloud Chat Sync",
+      ];
+
   void dialog.showMessageBox(win, {
     type: "info",
     title: "About XMANDE",
-    message: "XMANDE",
+    message: isCommunity ? "XMANDE Community" : "XMANDE Pro",
     detail: [
-      `Version: ${app.getVersion()}`,
-      `Electron: ${process.versions.electron}`,
-      `Chrome: ${process.versions.chrome}`,
-      `Node.js: ${process.versions.node}`,
+      ...features,
+      "",
+      `Electron: ${process.versions.electron} · Chrome: ${process.versions.chrome} · Node.js: ${process.versions.node}`,
     ].join("\n"),
     icon: nativeImage.createFromPath(appIconPath()),
     buttons: ["OK"],
@@ -966,7 +1010,7 @@ interface AppUpdateState {
 }
 
 const UPDATE_MANIFEST_URL =
-  process.env.XONE_UPDATE_URL || "https://xmande.ladeep.id/downloads/version.json";
+  process.env.XONE_UPDATE_URL || "https://xone.ladeep.id/downloads/version.json";
 
 let appUpdateState: AppUpdateState = { status: "idle" };
 

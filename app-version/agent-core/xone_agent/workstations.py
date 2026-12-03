@@ -1,7 +1,7 @@
 """Workstation actuator: manage SSH targets (Linux/Windows) and run remote jobs or transfers.
 
-Each XONE user has their own list (`workstations_u<id>.json`): an SSH target is a door into
-another machine, so one XONE user must never see or use another's. The earlier shared
+Each XMANDE user has their own list (`workstations_u<id>.json`): an SSH target is a door into
+another machine, so one XMANDE user must never see or use another's. The earlier shared
 list moves to the first user who opens it.
 """
 

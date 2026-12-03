@@ -1,7 +1,7 @@
 """Turn a presentation file into slides a TV can show.
 
 - Markdown decks (``.md``): slides separated by a line ``---``; a line starting ``Note:``
-  begins that slide's speaker notes (shown in XONE, never on the TV). This is the format the
+  begins that slide's speaker notes (shown in XMANDE, never on the TV). This is the format the
   Assistant writes when it makes a presentation.
 - PDF: each page rendered to a PNG (pypdfium2).
 - PowerPoint (``.pptx``): exported to PNGs by PowerPoint itself when it's installed, else
@@ -195,7 +195,7 @@ def _export_with_libreoffice(path: Path, out_dir: Path) -> Path | None:
 
 
 def pptx_to_pdf(path: Path, out_dir: Path) -> Path | None:
-    """A PDF of a PowerPoint file (PowerPoint, else LibreOffice), so XONE's PDF viewer can show it."""
+    """A PDF of a PowerPoint file (PowerPoint, else LibreOffice), so XMANDE's PDF viewer can show it."""
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / (path.stem + ".pdf")
     if sys.platform == "win32":
@@ -239,7 +239,7 @@ def load(path: Path, out_dir: Path) -> tuple[list[Slide], str]:
     """Slides for any supported file, and how they were made."""
     suffix = path.suffix.lower()
     if suffix not in SUFFIXES:
-        raise SlideError(f"XONE can show {', '.join(SUFFIXES)} files as slides, not {suffix or 'this file'}.")
+        raise SlideError(f"XMANDE can show {', '.join(SUFFIXES)} files as slides, not {suffix or 'this file'}.")
     if not path.is_file():
         raise SlideError(f"{path} doesn't exist.")
     out_dir.mkdir(parents=True, exist_ok=True)

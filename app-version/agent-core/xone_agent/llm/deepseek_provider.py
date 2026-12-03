@@ -32,7 +32,7 @@ class DeepSeekProvider(LLMProvider):
     ) -> None:
         api_key = get_api_key("deepseek")
         if not api_key:
-            raise RuntimeError("No DeepSeek API key configured. Add one in XONE Settings first.")
+            raise RuntimeError("No DeepSeek API key configured. Add one in XMANDE Settings first.")
         self._api_key = api_key
         self._model = model or self.info.default_model
         self._base_url = (base_url or DEFAULT_DEEPSEEK_BASE_URL).rstrip("/")

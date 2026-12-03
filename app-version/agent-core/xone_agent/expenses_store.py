@@ -1,4 +1,4 @@
-"""Simple expense log, one JSON file per XONE user. Amounts are plain numbers in the
+"""Simple expense log, one JSON file per XMANDE user. Amounts are plain numbers in the
 user's own currency (the app shows Rupiah); dates are local "YYYY-MM-DD"."""
 
 from __future__ import annotations

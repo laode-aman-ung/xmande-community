@@ -3,7 +3,7 @@
 The model is asked for the conversation's topic as a 2-5 word phrase in the user's own
 language, and the answer is cleaned up (no "Title:", quotes, markdown, thinking blocks,
 CamelCase or trailing punctuation). When there is no topic yet (a greeting, small talk) the
-model answers NONE and the title stays as it is, so XONE can try again on a later turn.
+model answers NONE and the title stays as it is, so XMANDE can try again on a later turn.
 """
 
 from __future__ import annotations

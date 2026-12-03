@@ -33,7 +33,7 @@ class OpenAIProvider(LLMProvider):
     ) -> None:
         api_key = get_api_key("openai")
         if not api_key:
-            raise RuntimeError("No OpenAI API key configured. Add one in XONE Settings first.")
+            raise RuntimeError("No OpenAI API key configured. Add one in XMANDE Settings first.")
         self._api_key = api_key
         self._model = model or self.info.default_model
         self._base_url = (base_url or DEFAULT_OPENAI_BASE_URL).rstrip("/")

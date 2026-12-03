@@ -36,7 +36,7 @@ class AnthropicProvider(LLMProvider):
         api_key = get_api_key("anthropic")
         if not api_key:
             raise RuntimeError(
-                "No Anthropic API key configured. Add one in XONE Settings first."
+                "No Anthropic API key configured. Add one in XMANDE Settings first."
             )
         self._client = anthropic.AsyncAnthropic(api_key=api_key)
         self._model = model or self.info.default_model

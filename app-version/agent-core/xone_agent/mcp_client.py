@@ -1,4 +1,4 @@
-"""Live MCP client connection manager for XONE connectors.
+"""Live MCP client connection manager for XMANDE connectors.
 
 Manages per-(user_id, server_id) MCP ClientSessions over stdio (local commands
 like npx/uvx/python) and Streamable HTTP / SSE (remote MCP endpoints).
@@ -30,7 +30,7 @@ _CONNECT_TIMEOUT_S = 20.0
 _CALL_TIMEOUT_S = 60.0
 
 # Friendlier wording than the raw FileNotFoundError ("[WinError 2] The system cannot find
-# the file specified") a missing command otherwise surfaces as, for the runtimes XONE's own
+# the file specified") a missing command otherwise surfaces as, for the runtimes XMANDE's own
 # connector presets rely on (see SettingsView's QUICK_CONNECTORS).
 _MISSING_COMMAND_HELP: dict[str, str] = {
     "npx": "Node.js isn't installed on this computer (or isn't on PATH). Install it from https://nodejs.org, then try Connect again.",
@@ -58,7 +58,7 @@ class DiscoveredMcpTool:
     description: str
     input_schema: dict[str, Any]
     # The server marks the tool as only reading (MCP `readOnlyHint`). Anything else may act
-    # on the outside world (post, create, delete), so XONE asks the user first.
+    # on the outside world (post, create, delete), so XMANDE asks the user first.
     read_only: bool = False
 
 

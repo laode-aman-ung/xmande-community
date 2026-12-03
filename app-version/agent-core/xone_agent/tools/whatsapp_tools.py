@@ -20,7 +20,7 @@ _MAX_ITEMS = 30
 class ReadWhatsAppTool(Tool):
     name = "read_whatsapp"
     description = (
-        "Read recent WhatsApp messages received via XONE's WhatsApp Business connector. Pass "
+        "Read recent WhatsApp messages received via XMANDE's WhatsApp Business connector. Pass "
         "'contact' (a name from Contacts with a WhatsApp number, or a raw phone number) to "
         "filter to messages from just that one, or omit it to list everything recent. Use this "
         "whenever the user asks about their WhatsApp messages. If 'contact' matches no profile "

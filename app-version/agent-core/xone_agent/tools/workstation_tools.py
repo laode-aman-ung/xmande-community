@@ -113,7 +113,7 @@ class WorkstationTransferTool(_UserTool):
 class WorkstationSubmitJobTool(_UserTool):
     name = "workstation_submit_job"
     description = (
-        "Stage an asynchronous background job for a Workstation's XONE Remote Worker Daemon "
+        "Stage an asynchronous background job for a Workstation's XMANDE Remote Worker Daemon "
         "(survives laptop sleep/disconnect) by showing a confirmation card in the UI."
     )
     parameters: dict[str, Any] = {

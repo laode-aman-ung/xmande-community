@@ -2,8 +2,8 @@
 
 All local-only (127.0.0.1), mounted into the same agent-core FastAPI app
 as everything else in server.py. See telegram_client.py for the actual
-Telethon wiring and why sessions live in the OS keyring (scoped per XONE user_id).
-The user is always the one proven by the request's XONE login token (identity.py).
+Telethon wiring and why sessions live in the OS keyring (scoped per XMANDE user_id).
+The user is always the one proven by the request's XMANDE login token (identity.py).
 """
 
 from __future__ import annotations

@@ -24,7 +24,7 @@ class _UserTool(Tool):
 class ScheduleTaskTool(_UserTool):
     name = "schedule_task"
     description = (
-        "Set up a task the Assistant runs on its own later and reports to the user (XONE notification, and Telegram "
+        "Set up a task the Assistant runs on its own later and reports to the user (XMANDE notification, and Telegram "
         "if asked). 'prompt' is the full instruction for that future run, written so it stands alone (e.g. 'Summarize "
         "my unread email and today's tasks in 5 bullet points'). When: kind 'daily' with time HH:MM and optional days "
         "(0=Mon … 6=Sun); kind 'once' with 'at' (local date-time, e.g. 2026-12-01T07:00) for a reminder; kind "

@@ -3,11 +3,8 @@ import AgentView from "./agent/AgentView";
 import ResizeHandle from "./layout/ResizeHandle";
 import AuthGate from "./auth/AuthGate";
 import BrowserView from "./browser/BrowserView";
-import CallView from "./calls/CallView";
 import CalendarView from "./calendar/CalendarView";
 import CameraView from "./camera/CameraView";
-import ChatView from "./chat/ChatView";
-import ContactsView from "./contacts/ContactsView";
 import ImageView from "./image/ImageView";
 import { type AuthSession, type PluginInfo, SERVER_BASE, createTask, listPlugins, pluginUiUrl, setAgentLoginToken } from "./lib/api";
 import { setOpenAppTabsSnapshot } from "./lib/appContextBridge";
@@ -27,7 +24,6 @@ import {
   isDefaultWorkspacePath,
 } from "./lib/workspace";
 import MarkdownView from "./markdown/MarkdownView";
-import MeetingView from "./meeting/MeetingView";
 import NotepadView from "./notepad/NotepadView";
 import PDFView from "./pdf/PDFView";
 import QRScannerView from "./qrscanner/QRScannerView";
@@ -57,9 +53,6 @@ import { scheduleInbox } from "./lib/schedulesApi";
 
 export type AppTab =
   | "assistant"
-  | "chat"
-  | "contacts"
-  | "calls"
   | "terminal"
   | "browser"
   | "markdown"
@@ -67,7 +60,6 @@ export type AppTab =
   | "qrscanner"
   | "pdf"
   | "image"
-  | "meeting"
   | "calendar"
   | "recorder"
   | "scanner"
@@ -136,11 +128,7 @@ const DOCK: AppEntry[] = [
   { tab: "tasks", label: "Tasks", icon: "\u{2705}", description: "To-dos with due dates and reminders" },
   { tab: "calendar", label: "Calendar", icon: "\u{1F4C5}", description: "Your schedule and events" },
   // Communication
-  { tab: "chat", label: "Message", icon: "\u{1F4AC}", description: "Direct messages with your XMANDE contacts" },
-  { tab: "contacts", label: "Contacts", icon: "\u{1F465}", description: "Manage contacts and import them from Telegram" },
   { tab: "email", label: "Email", icon: "\u{1F4E7}", description: "Your Gmail or other email account" },
-  { tab: "calls", label: "Call", icon: "\u{1F4DE}", description: "Voice and video calls" },
-  { tab: "meeting", label: "Meeting", icon: "\u{1F3A5}", description: "Video meetings with multiple participants" },
   { tab: "telegram", label: "Telegram", icon: <TelegramLogo />, description: "Your Telegram chats, groups, and channels" },
   { tab: "whatsapp", label: "WhatsApp", icon: <WhatsAppLogo />, description: "Your WhatsApp Business messages (Meta Cloud API)" },
   // Office & documents
@@ -696,14 +684,6 @@ export default function App() {
     }
   }
 
-  function openChatWith(username: string) {
-    openAppTab("chat", { peer: username, newTab: true });
-  }
-
-  function openCallWith(username: string) {
-    openAppTab("calls", { peer: username, newTab: true });
-  }
-
   function openFile(path: string) {
     const ext = path.split(".").pop()?.toLowerCase() ?? "";
     if (ext === "pdf" || ext === "docx" || ext === "pptx") {
@@ -1019,12 +999,6 @@ export default function App() {
                         </div>
                       )}
                       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: gridMode ? 12 : 0 }}>
-                      {inst.app === "chat" && <ChatView session={session} initialPeer={inst.peer ?? null} />}
-                      {inst.app === "contacts" && (
-                        <ContactsView session={session} onMessage={openChatWith} onCall={openCallWith} />
-                      )}
-                      {inst.app === "calls" && <CallView session={session} initialPeer={inst.peer ?? null} />}
-                      {inst.app === "meeting" && <MeetingView session={session} />}
                       {inst.app === "terminal" && <TerminalView cwd={activeWorkspace?.path ?? defaultWorkspacePath} />}
                       {inst.app === "workstations" && <WorkstationsView />}
                       {inst.app === "smarthome" && <SmartHomeView />}

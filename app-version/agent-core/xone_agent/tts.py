@@ -1,6 +1,6 @@
 """Local text-to-speech with Piper (no text leaves the machine), for the Assistant's voice mode.
 
-Windows' built-in voices are often English-only and Electron can't reach them, so XONE
+Windows' built-in voices are often English-only and Electron can't reach them, so XMANDE
 speaks with Piper's neural voices instead. Each voice (~60 MB) is downloaded from the
 official rhasspy/piper-voices repository on first use into agent-core's data dir, then
 reused offline.

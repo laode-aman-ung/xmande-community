@@ -129,7 +129,7 @@ class AdbPairMobileTool(Tool):
         self._user_id = user_id
 
     description = (
-        "Bridge XONE Mobile Companion to a USB-connected Android phone via `adb reverse` (no Wi-Fi needed) "
+        "Bridge XMANDE Mobile Companion to a USB-connected Android phone via `adb reverse` (no Wi-Fi needed) "
         "and open the scan/camera/QR page directly on the phone."
     )
     parameters: dict[str, Any] = {

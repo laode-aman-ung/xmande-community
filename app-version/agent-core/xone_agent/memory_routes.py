@@ -1,4 +1,4 @@
-"""FastAPI routes for Claude-style Memory (XONE.md, topic memories, thread search index)."""
+"""FastAPI routes for Claude-style Memory (XMANDE.md, topic memories, thread search index)."""
 
 from __future__ import annotations
 

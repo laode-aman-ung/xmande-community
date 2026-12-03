@@ -1,7 +1,7 @@
 """ROS 2 robots through rosbridge (the ``rosbridge_server`` WebSocket, port 9090 by default).
 
 Most ROS 2 humanoids (Unitree G1/H1, Booster, research robots, NAO/Pepper with a ROS
-driver) can run rosbridge; XONE then publishes to topics and calls services over Wi-Fi with
+driver) can run rosbridge; XMANDE then publishes to topics and calls services over Wi-Fi with
 plain JSON, without ROS installed on this PC.
 
 Safety lives here too: velocity commands (geometry_msgs Twist) are clamped to the robot's

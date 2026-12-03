@@ -1,4 +1,4 @@
-"""Automatic Workspace Context Builder & @path mention resolver for XONE."""
+"""Automatic Workspace Context Builder & @path mention resolver for XMANDE."""
 
 from __future__ import annotations
 
@@ -152,7 +152,7 @@ def resolve_prompt_mentions(
     if not matches:
         return "", []
 
-    base_dir = Path(cwd) if cwd else (Path.home() / "XONE")
+    base_dir = Path(cwd) if cwd else (Path.home() / "XMANDE")
     blocks: list[str] = []
     images: list[ImageAttachment] = []
     seen: set[str] = set()
@@ -229,7 +229,7 @@ def search_external_context(
     *,
     max_results: int = 25,
 ) -> list[dict[str, str]]:
-    """Expand search outside the active workspace (sibling repos, parent dir, user home dirs, XONE data)."""
+    """Expand search outside the active workspace (sibling repos, parent dir, user home dirs, XMANDE data)."""
     needle = query.strip().lower()
     if not needle:
         return []
@@ -241,7 +241,7 @@ def search_external_context(
             roots.append(("parent_siblings", ws.parent))
     home = Path.home()
     for label, p in (
-        ("xone_home", home / "XONE"),
+        ("xone_home", home / "XMANDE"),
         ("documents", home / "Documents"),
         ("desktop", home / "Desktop"),
         ("xone_data", data_dir()),

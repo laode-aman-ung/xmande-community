@@ -1,5 +1,5 @@
 """FastAPI routes for scheduled tasks (schedules.py) and the Welcome briefing (daily_briefing.py),
-per signed-in XONE user."""
+per signed-in XMANDE user."""
 
 from __future__ import annotations
 

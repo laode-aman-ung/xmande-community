@@ -1,4 +1,4 @@
-"""FastAPI routes for connected cars (cars.py), per signed-in XONE user. The user's own clicks."""
+"""FastAPI routes for connected cars (cars.py), per signed-in XMANDE user. The user's own clicks."""
 
 from __future__ import annotations
 

@@ -1,1 +1,1 @@
-"""XONE agent core: LLM provider abstraction, tools, and the agent loop."""
+"""XMANDE agent core: LLM provider abstraction, tools, and the agent loop."""

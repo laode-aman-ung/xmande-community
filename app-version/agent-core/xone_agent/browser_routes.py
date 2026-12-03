@@ -1,4 +1,4 @@
-"""HTTP long-poll routes for the Electron Browser bridge (per verified XONE user)."""
+"""HTTP long-poll routes for the Electron Browser bridge (per verified XMANDE user)."""
 
 from __future__ import annotations
 

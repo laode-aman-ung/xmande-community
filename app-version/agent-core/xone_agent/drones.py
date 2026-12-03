@@ -1,4 +1,4 @@
-"""Drones, per XONE user: a DJI/Ryze Tello over its Wi-Fi, or an ArduPilot/PX4 flight
+"""Drones, per XMANDE user: a DJI/Ryze Tello over its Wi-Fi, or an ArduPilot/PX4 flight
 controller over MAVLink (drone_drivers.py).
 
 Safety, because a drone can fall on someone or fly away:

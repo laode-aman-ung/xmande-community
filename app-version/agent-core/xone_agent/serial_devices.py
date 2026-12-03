@@ -1,4 +1,4 @@
-"""Saved serial (USB COM port) devices, per XONE user: Arduino, ESP32 and other boards.
+"""Saved serial (USB COM port) devices, per XMANDE user: Arduino, ESP32 and other boards.
 
 A device is a name, a COM port, a baud rate, named commands (e.g. led_on=LED ON) and a risk
 (see named_commands.py): "low" devices the Assistant drives directly, "ask" devices always

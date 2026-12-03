@@ -6,9 +6,9 @@ tool (read_page, list_form_fields, fill_form) needs to inspect or fill the open
 page, it calls `bridge.execute(user_id, action, payload)` here.
 
 BrowserView long-polls `GET /browser/commands/next` (authenticated with both
-X-XONE-Token and the user's XONE login token), executes the command on the
+X-XMANDE-Token and the user's XMANDE login token), executes the command on the
 <webview>, and posts the result to `POST /browser/commands/{id}/result`.
-Everything is strictly scoped by `user_id` so one XONE user can never touch
+Everything is strictly scoped by `user_id` so one XMANDE user can never touch
 another user's Browser session.
 """
 
@@ -22,7 +22,7 @@ from typing import Any
 
 
 class BrowserNotOpenError(RuntimeError):
-    """Raised when the user does not have an active XONE Browser bridge."""
+    """Raised when the user does not have an active XMANDE Browser bridge."""
 
 
 class BrowserCommandError(RuntimeError):
@@ -86,7 +86,7 @@ class BrowserBridge:
             await asyncio.sleep(0.2)
         if not self.is_connected(user_id):
             raise BrowserNotOpenError(
-                "XONE Browser is not open yet. Ask the user to open the Browser app and load the page first."
+                "XMANDE Browser is not open yet. Ask the user to open the Browser app and load the page first."
             )
         state = self._state(user_id)
         cmd_id = uuid.uuid4().hex
@@ -98,7 +98,7 @@ class BrowserBridge:
             return await asyncio.wait_for(fut, timeout=timeout_s)
         except asyncio.TimeoutError as exc:
             raise BrowserCommandError(
-                f"Timed out waiting for XONE Browser to respond to '{action}'."
+                f"Timed out waiting for XMANDE Browser to respond to '{action}'."
             ) from exc
         finally:
             state.pending.pop(cmd_id, None)

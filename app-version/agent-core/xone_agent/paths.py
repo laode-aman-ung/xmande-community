@@ -32,20 +32,20 @@ def data_dir() -> Path:
 
 
 def user_scope(user_id: int | None) -> str:
-    """The `u<id>` suffix that keeps one XONE user's data apart from another's.
+    """The `u<id>` suffix that keeps one XMANDE user's data apart from another's.
 
     There's deliberately no shared fallback for a missing user: data saved under
-    one would be visible to every XONE user on this machine.
+    one would be visible to every XMANDE user on this machine.
     """
     if user_id is None:
-        raise PermissionError("No XONE user — sign in first.")
+        raise PermissionError("No XMANDE user — sign in first.")
     return f"u{int(user_id)}"
 
 
 def read_dotenv_value(*keys: str) -> str | None:
     """Read an app-level credential from process env or a local .env file (dev/packaging).
 
-    For identifiers the XONE app/developer owns, not per-end-user secrets — e.g. the
+    For identifiers the XMANDE app/developer owns, not per-end-user secrets — e.g. the
     Telegram api_id/api_hash or the Google OAuth Client ID, bundled once so end users never
     have to register their own app with Telegram or Google just to sign in.
     """

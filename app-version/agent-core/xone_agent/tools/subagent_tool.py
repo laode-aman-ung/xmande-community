@@ -10,7 +10,7 @@ from ..llm.base import Done, LLMProvider, TextDelta, ToolCallEvent
 from .base import Tool
 
 _SUBAGENT_SYSTEM_PROMPT = (
-    "You are a focused XONE subagent delegated a specific task by the main assistant. "
+    "You are a focused XMANDE subagent delegated a specific task by the main assistant. "
     "Work autonomously using your tools, verify what you inspect or change, and return a "
     "concise, factual summary of your findings or changes (including exact file paths and test results)."
 )

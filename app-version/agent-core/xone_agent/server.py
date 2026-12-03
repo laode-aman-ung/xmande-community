@@ -429,7 +429,7 @@ def _event_to_sse(event) -> str:
 
 
 def _resolve_cwd(cwd: str | None) -> str:
-    default_dir = Path.home() / "XONE"
+    default_dir = Path.home() / "XMANDE"
     target = Path(cwd) if cwd else default_dir
     if target == default_dir:
         default_dir.mkdir(parents=True, exist_ok=True)
@@ -707,7 +707,7 @@ async def _stream_response(req: ChatRequest, user_id: int, login_token: str) -> 
 
 @app.post("/chat")
 async def chat(req: ChatRequest, user_id: CurrentUser, request: Request) -> StreamingResponse:
-    # user_id comes from the request's verified XONE login token (identity.py), so the
+    # user_id comes from the request's verified XMANDE login token (identity.py), so the
     # Assistant only ever sees the signed-in user's own Telegram, email, tasks and expenses.
     login_token = current_login_token(request) or ""  # present: CurrentUser just verified it
     return StreamingResponse(_stream_response(req, user_id, login_token), media_type="text/event-stream")

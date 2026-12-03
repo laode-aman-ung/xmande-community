@@ -1,4 +1,4 @@
-"""Agent tools for Smart Home actuators (Home Assistant + MQTT), for the signed-in XONE user.
+"""Agent tools for Smart Home actuators (Home Assistant + MQTT), for the signed-in XMANDE user.
 
 Risk tiers for `smarthome_control`:
 - Low risk, applied directly and logged: lights, fans, media players and scenes, for the

@@ -1,6 +1,6 @@
 """REST endpoints backing the Email app (and the Assistant's approved email drafts).
 
-A XONE user can have more than one connected account; every route below acts on one
+A XMANDE user can have more than one connected account; every route below acts on one
 specific account identified by `account_id` in the path (no implicit "the" account).
 """
 

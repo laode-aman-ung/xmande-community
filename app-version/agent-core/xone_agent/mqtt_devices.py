@@ -1,4 +1,4 @@
-"""Saved MQTT devices, per XONE user: a name, a command topic and named commands.
+"""Saved MQTT devices, per XMANDE user: a name, a command topic and named commands.
 
 So nobody has to type `cmnd/lamp1/POWER` = `ON`, and each device carries its own risk
 (see named_commands.py): "low" devices the Assistant switches directly, "ask" devices

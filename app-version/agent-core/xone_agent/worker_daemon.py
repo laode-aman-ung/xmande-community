@@ -1,9 +1,9 @@
-"""XONE Remote Worker Daemon — lightweight HTTP job runner for heavy Workstation tasks.
+"""XMANDE Remote Worker Daemon — lightweight HTTP job runner for heavy Workstation tasks.
 
 Run on a remote Linux/Windows Workstation:
     uv run python -m xone_agent.worker_daemon --host 0.0.0.0 --port 8770 --token <secret>
 
-Provides an async background job queue so the XONE laptop can submit heavy jobs
+Provides an async background job queue so the XMANDE laptop can submit heavy jobs
 (ML training, rendering, large builds), disconnect/sleep, and later poll status,
 read logs, cancel jobs, or download output artifacts.
 """
@@ -172,7 +172,7 @@ class SubmitJobRequest(BaseModel):
 
 
 def create_worker_app(token: str) -> FastAPI:
-    """Build the FastAPI app for a XONE Remote Worker Daemon."""
+    """Build the FastAPI app for a XMANDE Remote Worker Daemon."""
     worker_app = FastAPI(title="xone-worker", version="0.1.0")
     manager = JobManager()
 
@@ -231,7 +231,7 @@ def create_worker_app(token: str) -> FastAPI:
 def main() -> None:
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="XONE Remote Worker Daemon")
+    parser = argparse.ArgumentParser(description="XMANDE Remote Worker Daemon")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--token", default=os.environ.get("XONE_WORKER_TOKEN", ""))

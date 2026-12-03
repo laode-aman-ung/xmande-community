@@ -1,4 +1,4 @@
-"""Adapter exposing discovered MCP server tools as native XONE Agent Tools."""
+"""Adapter exposing discovered MCP server tools as native XMANDE Agent Tools."""
 
 from __future__ import annotations
 

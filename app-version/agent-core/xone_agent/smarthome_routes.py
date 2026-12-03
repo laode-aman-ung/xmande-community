@@ -1,4 +1,4 @@
-"""FastAPI routes for Smart Home actuators (Home Assistant + MQTT), for the signed-in XONE user.
+"""FastAPI routes for Smart Home actuators (Home Assistant + MQTT), for the signed-in XMANDE user.
 
 Service calls and publishes here are the user's own clicks (the Smart Home app, or a
 confirmation card the Assistant staged), so they're logged with source "user".

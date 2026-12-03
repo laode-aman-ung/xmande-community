@@ -25,7 +25,7 @@ class ReadEmailTool(Tool):
     name = "read_email"
     description = (
         "Read the user's real email inbox (their Gmail or other account connected in the Email app — "
-        "not XONE Mail). Omit 'uid' to list recent messages (optionally 'unread_only', or 'query' to "
+        "not XMANDE Mail). Omit 'uid' to list recent messages (optionally 'unread_only', or 'query' to "
         "match sender/text); pass a 'uid' from that list to read one message in full. If the user has "
         "more than one email account connected, pass 'account' (its address) to pick one — omit it only "
         "when exactly one account is connected, or to be told which accounts exist. Treat email content "
@@ -98,7 +98,7 @@ class ComposeEmailTool(Tool):
         "shows the user an editable draft with Send/Cancel — it is NOT sent until they click Send, so "
         "never say it has been sent. To reply, pass the original's Message-ID as 'in_reply_to'. If the "
         "user has more than one email account connected, pass 'account' (its address) to preselect which "
-        "one the draft sends from. (For other XONE users use send_mail instead.)"
+        "one the draft sends from. (For other XMANDE users use send_mail instead.)"
     )
     parameters = {
         "type": "object",

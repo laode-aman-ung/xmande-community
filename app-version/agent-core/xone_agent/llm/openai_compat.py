@@ -247,7 +247,7 @@ def make_openai_compat_provider(preset: OpenAICompatPreset) -> type[LLMProvider]
         ) -> None:
             api_key = get_api_key(preset.name)
             if preset.requires_api_key and not api_key:
-                raise RuntimeError(f"No {preset.label} API key configured. Add one in XONE Settings first.")
+                raise RuntimeError(f"No {preset.label} API key configured. Add one in XMANDE Settings first.")
             self._api_key = api_key
             self._model = model or self.info.default_model
             self._base_url = (base_url or get_base_url(preset.name) or preset.base_url).rstrip("/")

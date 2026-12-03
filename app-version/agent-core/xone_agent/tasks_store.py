@@ -1,4 +1,4 @@
-"""Tasks (to-dos with optional due time and notes), one JSON file per XONE user.
+"""Tasks (to-dos with optional due time and notes), one JSON file per XMANDE user.
 
 Kept in agent-core (not the renderer's localStorage) so the Assistant's tools can
 read and change the same list the Tasks app shows. Due values are local time,

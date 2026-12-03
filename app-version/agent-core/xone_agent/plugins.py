@@ -18,7 +18,7 @@ _BUILTIN_PLUGINS: list[dict[str, Any]] = [
         "name": "Robots",
         "version": "1.0.0",
         "description": "Control and inspect connected robots.",
-        "author": "XONE",
+        "author": "XMANDE",
         "enabled_by_default": True,
     },
     {
@@ -26,7 +26,7 @@ _BUILTIN_PLUGINS: list[dict[str, Any]] = [
         "name": "Connected Cars",
         "version": "1.0.0",
         "description": "Inspect and control connected vehicles.",
-        "author": "XONE",
+        "author": "XMANDE",
         "enabled_by_default": True,
     },
     {
@@ -34,7 +34,7 @@ _BUILTIN_PLUGINS: list[dict[str, Any]] = [
         "name": "Drones",
         "version": "1.0.0",
         "description": "Flight status, takeoff, and landing controls for drones.",
-        "author": "XONE",
+        "author": "XMANDE",
         "enabled_by_default": True,
     },
     {
@@ -42,7 +42,7 @@ _BUILTIN_PLUGINS: list[dict[str, Any]] = [
         "name": "Boats & Marine",
         "version": "1.0.0",
         "description": "Control and monitor marine vessels.",
-        "author": "XONE",
+        "author": "XMANDE",
         "enabled_by_default": True,
     },
     {
@@ -50,7 +50,7 @@ _BUILTIN_PLUGINS: list[dict[str, Any]] = [
         "name": "WhatsApp Business",
         "version": "1.0.0",
         "description": "Send and read WhatsApp Business messages (Meta Cloud API).",
-        "author": "XONE",
+        "author": "XMANDE",
         "enabled_by_default": True,
     },
 ]

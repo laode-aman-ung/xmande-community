@@ -23,7 +23,7 @@ def _describe(note: notes_store.Note) -> str:
 class AddNoteTool(Tool):
     name = "add_note"
     description = (
-        "Save a quick note to the user's Keep notes (the Keep icon in XONE's title bar). Use for "
+        "Save a quick note to the user's Keep notes (the Keep icon in XMANDE's title bar). Use for "
         "'catat...', 'simpan catatan...', 'note this', 'take a note'. For something with a due time, "
         "use add_task instead. Applied immediately — it's local and easy to undo."
     )

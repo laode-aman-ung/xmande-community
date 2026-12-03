@@ -160,7 +160,7 @@ def perform(action: str, value: Any = None) -> str:
         return "PC went to sleep."
     if action in ("restart", "shutdown"):
         flag = "/r" if action == "restart" else "/s"
-        _run(["shutdown", flag, "/t", str(POWER_COUNTDOWN_S), "/c", f"XONE: {action} requested. Run 'shutdown /a' to cancel."])
+        _run(["shutdown", flag, "/t", str(POWER_COUNTDOWN_S), "/c", f"XMANDE: {action} requested. Run 'shutdown /a' to cancel."])
         return f"{action.capitalize()} in {POWER_COUNTDOWN_S} seconds. Say 'cancel shutdown' to stop it."
     if action == "sign_out":
         _run(["shutdown", "/l"])

@@ -1,6 +1,6 @@
 """REST endpoints for Google OAuth 2.0 (Gmail + Google Drive).
 
-A XONE user can connect more than one Google account; account-scoped routes below take an
+A XMANDE user can connect more than one Google account; account-scoped routes below take an
 `account_id` in the path (no implicit "the" account).
 """
 

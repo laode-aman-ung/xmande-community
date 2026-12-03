@@ -186,7 +186,7 @@ def friendly_provider_error(provider_label: str, detail: str) -> str:
         return (
             f"{provider_label} rejected the request: your API key is likely out of credits/quota "
             f"or rate-limited. Check your {provider_label} billing/usage page, or switch provider "
-            f"in XONE Settings. (detail: {detail})"
+            f"in XMANDE Settings. (detail: {detail})"
         )
     return detail
 

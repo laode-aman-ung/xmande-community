@@ -5,7 +5,7 @@ GOOGLE_OAUTH_CLIENT_SECRET, see paths.read_dotenv_value) the same way Telegram's
 api_hash is, so end users never have to create their own Google Cloud project. A per-
 installation fallback (saved through the Settings UI) is still supported via ``config.py``.
 
-A XONE user can connect more than one Google account at once. Non-secret account metadata
+A XMANDE user can connect more than one Google account at once. Non-secret account metadata
 (email, granted scopes) lives in a JSON index file per user (`google_accounts_<uID>.json`,
 same shape as mcp_store.py/email_client.py); each account's token blob (access/refresh
 token — the actual secret) lives separately in the OS keyring, keyed by its own
@@ -71,7 +71,7 @@ class GoogleAccount:
 
 
 def load_client_config() -> dict[str, str] | None:
-    # App-level Google OAuth Client ID (owned by the XONE app/developer, not per end-user) —
+    # App-level Google OAuth Client ID (owned by the XMANDE app/developer, not per end-user) —
     # bundled once via .env the same way Telegram's api_id/api_hash is, so end users never
     # have to create their own Google Cloud project just to sign in to Gmail.
     env_id = read_dotenv_value("GOOGLE_OAUTH_CLIENT_ID")
@@ -364,8 +364,8 @@ def start_oauth_flow(user_id: int | None) -> dict[str, str]:
                 upsert_account(user_id, tokens)
                 body = (
                     "<html><body style='font-family:system-ui;padding:32px'>"
-                    "<h3>Connected to XONE!</h3>"
-                    "<p>You can close this browser tab and return to XONE.</p>"
+                    "<h3>Connected to XMANDE!</h3>"
+                    "<p>You can close this browser tab and return to XMANDE.</p>"
                     "</body></html>"
                 ).encode()
                 self.send_response(200)

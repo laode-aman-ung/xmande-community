@@ -1,8 +1,8 @@
 """Smart Home actuator backend: Home Assistant REST API + pure-Python MQTT 3.1.1 client.
 
-Settings and secrets are per XONE user (`smarthome_u<id>.json`, keyring
+Settings and secrets are per XMANDE user (`smarthome_u<id>.json`, keyring
 `smarthome_ha_u<id>` / `smarthome_mqtt_u<id>`): a Home Assistant token can open doors,
-so another XONE user on this PC must never be able to use it. Settings saved by the
+so another XMANDE user on this PC must never be able to use it. Settings saved by the
 earlier machine-wide version move to the first user who opens them.
 """
 

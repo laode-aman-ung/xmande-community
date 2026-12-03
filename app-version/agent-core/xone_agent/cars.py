@@ -1,8 +1,8 @@
-"""Real connected cars, per XONE user, through Home Assistant.
+"""Real connected cars, per XMANDE user, through Home Assistant.
 
 Home Assistant has integrations for most car brands (Tesla Fleet, BMW Connected Drive,
 Hyundai/Kia, Mercedes, Volkswagen, Renault, Toyota…). Once the user's car is in Home
-Assistant, XONE groups its entities (lock, climate, battery, range, location, charging,
+Assistant, XMANDE groups its entities (lock, climate, battery, range, location, charging,
 horn) into a car, reads its status and runs a short list of remote actions.
 
 Nothing here drives a car. Risk, for the Assistant:
@@ -10,7 +10,7 @@ Nothing here drives a car. Risk, for the Assistant:
 - low (direct): lock, climate on/off, start/stop charging, refresh;
 - ask (the user's Allow click every time): unlock, open the trunk/frunk, honk, flash.
 
-The user's own buttons in XONE run directly (after an inline confirm in the UI for "ask").
+The user's own buttons in XMANDE run directly (after an inline confirm in the UI for "ask").
 """
 
 from __future__ import annotations

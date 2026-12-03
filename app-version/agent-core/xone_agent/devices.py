@@ -39,7 +39,7 @@ class ScanResult:
 
 
 def scans_dir(user_id: int | None) -> Path:
-    """Each XONE user's scans in their own folder: scanned pages are often personal papers."""
+    """Each XMANDE user's scans in their own folder: scanned pages are often personal papers."""
     d = data_dir() / "scans" / user_scope(user_id)
     d.mkdir(parents=True, exist_ok=True)
     return d
@@ -107,7 +107,7 @@ def print_file_sync(file_path: str, printer_name: str | None = None) -> str:
     if not target.is_file():
         raise FileNotFoundError(f"File not found: {file_path}")
     if target.suffix.lower() not in PRINTABLE_SUFFIXES:
-        raise ValueError(f"XONE only prints documents and images, not '{target.suffix or target.name}' files.")
+        raise ValueError(f"XMANDE only prints documents and images, not '{target.suffix or target.name}' files.")
     if sys.platform != "win32":
         raise RuntimeError("Direct file printing is currently supported on Windows.")
 

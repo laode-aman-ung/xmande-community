@@ -1,6 +1,6 @@
 """Per-user MCP server configuration store (local JSON under XONE_DATA_DIR).
 
-Each XONE user has their own `mcp_servers_<uID>.json` so one user's connectors
+Each XMANDE user has their own `mcp_servers_<uID>.json` so one user's connectors
 and tokens are never visible to another user on the same machine.
 
 Secret values — stdio env vars and HTTP headers such as bearer tokens — are

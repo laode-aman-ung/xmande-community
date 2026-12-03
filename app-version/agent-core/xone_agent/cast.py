@@ -1,14 +1,14 @@
 """Cast to TV: show a presentation or play a video on a Chromecast, a Google TV / Android TV,
-or any TV with Chromecast built-in, per XONE user.
+or any TV with Chromecast built-in, per XMANDE user.
 
-- Out-View (``kind="outview"``): what XONE's document viewers (Markdown, PDF, Slides) show in
+- Out-View (``kind="outview"``): what XMANDE's document viewers (Markdown, PDF, Slides) show in
   their Out-View window goes to the TV as is — the same page — and follows the viewer: every
   page change, scroll and edit the app sends to its Out-View window is mirrored to the TV
   (``outview_sync``). External screens only ever show the Out-View.
 
-- Slides (cast_slides.py) are shown by a small viewer page that XONE serves on the local
-  network and opens on the TV with DashCast; the page follows the slide number XONE holds,
-  so ◀ ▶ in XONE (or the Assistant) turn the slides.
+- Slides (cast_slides.py) are shown by a small viewer page that XMANDE serves on the local
+  network and opens on the TV with DashCast; the page follows the slide number XMANDE holds,
+  so ◀ ▶ in XMANDE (or the Assistant) turn the slides.
 - Videos: a file on this PC is served the same way and played by the TV's media player
   (with seeking); a video URL is handed to the TV directly; YouTube links open in the TV's
   YouTube app.
@@ -262,7 +262,7 @@ def current(user_id: int | None) -> Session | None:
 _server: ThreadingHTTPServer | None = None
 _port = 0
 
-_VIEWER = """<!doctype html><html><head><meta charset="utf-8"><title>XONE</title>
+_VIEWER = """<!doctype html><html><head><meta charset="utf-8"><title>XMANDE</title>
 <style>
 html,body{margin:0;height:100%;background:#111;color:#f1f1f1;font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
 #s{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vh 8vw;box-sizing:border-box;transition:opacity .25s}
@@ -283,7 +283,7 @@ show(0);poll();
 
 
 class _Handler(BaseHTTPRequestHandler):
-    server_version = "XONE-Cast"
+    server_version = "XMANDE-Cast"
 
     def log_message(self, *args: Any) -> None:  # quiet
         pass
@@ -371,7 +371,7 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 # Follows the app like the Out-View window does: the same hooks the desktop calls there
-# (__xoneSetPage / __xoneSetScroll / __xoneSetHtml), fed from XONE instead of Electron.
+# (__xoneSetPage / __xoneSetScroll / __xoneSetHtml), fed from XMANDE instead of Electron.
 _OUTVIEW_FOLLOW = """<script>(function(){
 // Plain DashCast pages report no video/media activity, so Chromecast / Google TV devices
 // eventually treat the Out-View as idle and show their own screensaver over it even while this
@@ -650,7 +650,7 @@ async def control(user_id: int, action: str, source: actuator_log.Source, value:
         if action == "volume":
             await asyncio.to_thread(session.link.set_volume, float(value or 0))
             return session.public()
-        raise ValueError("The TV shows the Out-View of XONE's viewer and follows it: turn pages in that viewer. Here: volume or stop.")
+        raise ValueError("The TV shows the Out-View of XMANDE's viewer and follows it: turn pages in that viewer. Here: volume or stop.")
     if session.kind == "slides":
         last = len(session.slides) - 1
         if action == "next":

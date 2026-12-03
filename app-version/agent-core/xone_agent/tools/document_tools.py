@@ -18,7 +18,7 @@ _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff", ".
 
 def _resolve(raw: str, cwd: str | None) -> Path:
     target = Path(raw.strip().strip('"'))
-    return target if target.is_absolute() else Path(cwd or Path.home() / "XONE") / target
+    return target if target.is_absolute() else Path(cwd or Path.home() / "XMANDE") / target
 
 
 class OcrImageTool(Tool):

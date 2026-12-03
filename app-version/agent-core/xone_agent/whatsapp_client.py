@@ -1,16 +1,16 @@
-"""XONE's WhatsApp integration, via Meta's WhatsApp Business Cloud API.
+"""XMANDE's WhatsApp integration, via Meta's WhatsApp Business Cloud API.
 
-Each XONE user brings their own WhatsApp Business setup entirely (a Phone Number ID, a
+Each XMANDE user brings their own WhatsApp Business setup entirely (a Phone Number ID, a
 long-lived System User access token, and an App Secret for webhook signature verification)
-— unlike Telegram's api_id/api_hash, there is no app-level credential XONE can bundle here,
+— unlike Telegram's api_id/api_hash, there is no app-level credential XMANDE can bundle here,
 since every user sends from their own registered WhatsApp Business number. Credentials live
 in a dedicated keyring service (not config.py's shared "xone-agent" service), one blob per
 user — the same reasoning email_client.py/google_oauth.py already established this session.
 
 Receiving messages needs a public HTTPS webhook (see whatsapp_routes.py); Meta's calls carry
-no XONE login token, so a small non-secret routing index (`whatsapp_routing.json`) maps an
-inbound phone_number_id/verify_token back to the XONE user it belongs to — every other route
-in this codebase is called *by* the XONE frontend, which already knows its own user, so this
+no XMANDE login token, so a small non-secret routing index (`whatsapp_routing.json`) maps an
+inbound phone_number_id/verify_token back to the XMANDE user it belongs to — every other route
+in this codebase is called *by* the XMANDE frontend, which already knows its own user, so this
 index has no precedent elsewhere and exists solely to answer "whose webhook call is this."
 
 Templates and the 24-hour customer service window: free-form text only works as a reply

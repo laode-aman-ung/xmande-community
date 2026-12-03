@@ -18,7 +18,7 @@ from .. import cast, cast_slides
 from ..paths import data_dir, user_scope
 from .base import Tool
 
-# Documents go to the TV as the Out-View of XONE's own viewer — the only thing external screens
+# Documents go to the TV as the Out-View of XMANDE's own viewer — the only thing external screens
 # show — so the desktop opens them there and casts that. Videos are played by the TV itself.
 VIEWER_FOR = {".md": "markdown", ".markdown": "markdown", ".pdf": "pdf", ".html": "slides", ".htm": "slides", ".json": "slides"}
 
@@ -31,7 +31,7 @@ class _UserTool(Tool):
 
 class CastDevicesTool(_UserTool):
     name = "cast_devices"
-    description = "List the TVs XONE can cast to (Chromecast, Google TV / Android TV, TVs with Chromecast built-in) on this network."
+    description = "List the TVs XMANDE can cast to (Chromecast, Google TV / Android TV, TVs with Chromecast built-in) on this network."
     parameters: dict[str, Any] = {"type": "object", "properties": {"refresh": {"type": "boolean", "description": "Search the network again."}}}
 
     async def run(self, arguments: dict[str, Any]) -> str:
@@ -48,10 +48,10 @@ class CastToTvTool(_UserTool):
     name = "cast_to_tv"
     description = (
         "Show a document on a TV (Chromecast / Google TV), or play a video there. The user must click Allow. "
-        "'path': a slide deck (.html for XONE Slides), a Markdown file (.md), a PDF or a PowerPoint (.pptx) — it opens "
-        "in XONE's viewer and that viewer's Out-View goes to the TV, following the pages the user turns in XONE; or a "
+        "'path': a slide deck (.html for XMANDE Slides), a Markdown file (.md), a PDF or a PowerPoint (.pptx) — it opens "
+        "in XMANDE's viewer and that viewer's Out-View goes to the TV, following the pages the user turns in XMANDE; or a "
         "video file (.mp4, .webm, .mkv, .mov), played by the TV. 'url': a video or YouTube link instead. To make a new "
-        "presentation first, write an .html slide deck for XONE Slides (about one slide per minute of the talk) and "
+        "presentation first, write an .html slide deck for XMANDE Slides (about one slide per minute of the talk) and "
         "pass its path here. Only when the user asks in their own message."
     )
     requires_approval = True
@@ -69,7 +69,7 @@ class CastToTvTool(_UserTool):
     async def run(self, arguments: dict[str, Any]) -> str:
         path = str(arguments.get("path") or "").strip().strip('"')
         if path and not Path(path).is_absolute():
-            path = str(Path(self._cwd or Path.home() / "XONE") / path)
+            path = str(Path(self._cwd or Path.home() / "XMANDE") / path)
         suffix = Path(path).suffix.lower() if path else ""
         if suffix == ".pptx" or suffix in VIEWER_FOR:
             return await self._out_view(Path(path), arguments.get("tv"))
@@ -86,7 +86,7 @@ class CastToTvTool(_UserTool):
         except (ValueError, cast.CastError) as exc:
             return f"Error: {exc}"
         if st["kind"] == "slides":
-            return f"Presenting '{st['title']}' on {st['device']['name']}: slide 1 of {st['slides']}. The user can turn slides in XONE (Actuators → TV & Cast) or ask you."
+            return f"Presenting '{st['title']}' on {st['device']['name']}: slide 1 of {st['slides']}. The user can turn slides in XMANDE (Actuators → TV & Cast) or ask you."
         return f"Playing '{st['title']}' on {st['device']['name']}."
 
     async def _out_view(self, file: Path, tv: Any) -> str:
@@ -97,7 +97,7 @@ class CastToTvTool(_UserTool):
 
             pdf = await asyncio.to_thread(cast_slides.pptx_to_pdf, file, data_dir() / "cast" / user_scope(self._user_id))
             if pdf is None:
-                return "Error: XONE needs PowerPoint or LibreOffice to show a .pptx; or save it as PDF first."
+                return "Error: XMANDE needs PowerPoint or LibreOffice to show a .pptx; or save it as PDF first."
             file = pdf
         app = VIEWER_FOR[file.suffix.lower()]
         return json.dumps(
@@ -106,7 +106,7 @@ class CastToTvTool(_UserTool):
                 "app": app,
                 "path": str(file),
                 "tv": str(tv) if tv else None,
-                "message": f"Opening {file.name} in XONE's {app} viewer and casting its Out-View to the TV. Pages turned in XONE follow on the TV.",
+                "message": f"Opening {file.name} in XMANDE's {app} viewer and casting its Out-View to the TV. Pages turned in XMANDE follow on the TV.",
             }
         )
 

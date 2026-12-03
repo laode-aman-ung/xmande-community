@@ -1,4 +1,4 @@
-"""FastAPI routes for robots (robots.py): the user's own clicks, per signed-in XONE user.
+"""FastAPI routes for robots (robots.py): the user's own clicks, per signed-in XMANDE user.
 
 The user's buttons run actions directly (they are the user's own decision); stopping is
 always allowed. Setup helpers (probe a ROS robot, scan a servo bus, relax, record a pose)

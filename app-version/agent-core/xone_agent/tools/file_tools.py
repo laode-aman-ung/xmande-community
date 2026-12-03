@@ -17,7 +17,7 @@ _MAX_READ_CHARS = 40_000
 
 
 def _resolve(raw_path: str, cwd: str | None) -> Path:
-    base_dir = Path(cwd) if cwd else (Path.home() / "XONE")
+    base_dir = Path(cwd) if cwd else (Path.home() / "XMANDE")
     target = Path(raw_path.strip())
     return target if target.is_absolute() else (base_dir / target)
 
@@ -364,7 +364,7 @@ class LocateExternalContextTool(Tool):
     name = "locate_external_context"
     description = (
         "Expand file/folder search OUTSIDE the active workspace (sibling projects, parent folder, "
-        "~/XONE, ~/Documents, ~/Desktop, and XONE data dir) when requested context is not found "
+        "~/XMANDE, ~/Documents, ~/Desktop, and XMANDE data dir) when requested context is not found "
         "inside the active workspace."
     )
     parameters = {

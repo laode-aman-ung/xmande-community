@@ -87,6 +87,6 @@ class AgentTokenMiddleware:
         if supplied is None and (scope["path"] in _QUERY_TOKEN_PATHS or is_plugin_ui):
             supplied = (parse_qs(scope.get("query_string", b"").decode()).get("token") or [None])[0]
         if not supplied or not hmac.compare_digest(supplied, expected):
-            await _reject(send, 401, "Missing or invalid XONE access token")
+            await _reject(send, 401, "Missing or invalid XMANDE access token")
             return
         await self.app(scope, receive, send)

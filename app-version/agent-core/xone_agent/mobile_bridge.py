@@ -5,9 +5,9 @@ ONLY requests carrying the per-session pairing token. The phone never gets acces
 to agent-core's local API (/exec, /fs/*, /chat) — it can only upload captured
 images (scan, camera, qr) to the mobile inbox.
 
-A pairing session belongs to the XONE user who started it: uploads land in that user's
+A pairing session belongs to the XMANDE user who started it: uploads land in that user's
 inbox folder (mobile_inbox/u<id>) and only that user can list or delete them. If another
-XONE user starts pairing, the old session (and its token) is closed first, so a phone
+XMANDE user starts pairing, the old session (and its token) is closed first, so a phone
 paired by one user can never upload into another user's inbox.
 """
 
@@ -80,7 +80,7 @@ def _mobile_page_html(token: str, default_mode: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>XONE Mobile Actuator</title>
+  <title>XMANDE Mobile Actuator</title>
   <style>
     body {{
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
@@ -110,8 +110,8 @@ def _mobile_page_html(token: str, default_mode: str) -> str:
   </style>
 </head>
 <body>
-  <h1>XONE Mobile Companion</h1>
-  <p>Gunakan kamera atau mikrofon HP ini untuk mengirim hasil scan dokumen, foto, QR Code, atau rekaman suara langsung ke XONE di PC.</p>
+  <h1>XMANDE Mobile Companion</h1>
+  <p>Gunakan kamera atau mikrofon HP ini untuk mengirim hasil scan dokumen, foto, QR Code, atau rekaman suara langsung ke XMANDE di PC.</p>
 
   <div class="modes">
     <button class="mode-btn" data-mode="scan" onclick="setMode('scan')">Scan Dokumen</button>
@@ -161,7 +161,7 @@ def _mobile_page_html(token: str, default_mode: str) -> str:
       const previewEl = document.getElementById("preview");
       const audioEl = document.getElementById("audioPreview");
       statusEl.style.color = "#aaa";
-      statusEl.textContent = "Mengirim ke XONE PC...";
+      statusEl.textContent = "Mengirim ke XMANDE PC...";
       const objUrl = URL.createObjectURL(file);
       if (currentMode === "voice" || (file.type && file.type.startsWith("audio/"))) {{
         previewEl.style.display = "none";
@@ -181,7 +181,7 @@ def _mobile_page_html(token: str, default_mode: str) -> str:
         }});
         if (!res.ok) throw new Error(await res.text());
         statusEl.style.color = "#8fd18f";
-        statusEl.textContent = "Terkirim ke XONE! Anda bisa mengambil lagi atau kembali ke PC.";
+        statusEl.textContent = "Terkirim ke XMANDE! Anda bisa mengambil lagi atau kembali ke PC.";
       }} catch (err) {{
         statusEl.style.color = "#f28b82";
         statusEl.textContent = "Gagal mengirim: " + err.message;
@@ -205,7 +205,7 @@ class MobileBridge:
         self._port: int = 0
         self._url: str = ""
         self._qr_svg_data_url: str = ""
-        self._owner: int | None = None  # the XONE user this pairing session belongs to
+        self._owner: int | None = None  # the XMANDE user this pairing session belongs to
         self._connected: bool = False
         self._items: list[tuple[int, MobileInboxItem]] = []
 

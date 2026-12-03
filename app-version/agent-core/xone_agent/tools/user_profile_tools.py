@@ -1,4 +1,4 @@
-"""Agent tools for reading and dynamically updating the XONE user's own profile."""
+"""Agent tools for reading and dynamically updating the XMANDE user's own profile."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from .base import Tool
 
 class GetUserProfileTool(Tool):
     name = "get_user_profile"
-    description = "Read the current XONE user's dynamic profile, preferences, and custom attributes."
+    description = "Read the current XMANDE user's dynamic profile, preferences, and custom attributes."
     parameters: dict[str, Any] = {"type": "object", "properties": {}}
 
     def __init__(self, user_id: int) -> None:
@@ -25,7 +25,7 @@ class GetUserProfileTool(Tool):
 class UpdateUserProfileTool(Tool):
     name = "update_user_profile"
     description = (
-        "Stage an update to the XONE user's own dynamic profile (name, role, organization, city, language, "
+        "Stage an update to the XMANDE user's own dynamic profile (name, role, organization, city, language, "
         "preferences, notes, or arbitrary dynamic key-value fields) by showing a confirmation card in the UI."
     )
     parameters: dict[str, Any] = {

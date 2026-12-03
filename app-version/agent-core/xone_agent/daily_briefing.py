@@ -78,14 +78,14 @@ def template(name: str, data: dict[str, Any], now: datetime, language: str = "id
     if emails:
         highlights.append(f"✉️ {len(emails)} email belum dibaca" if not language.startswith("en") else f"✉️ {len(emails)} unread emails")
     if language.startswith("en"):
-        parts = [f"{greet}{who}. Welcome to XONE."]
+        parts = [f"{greet}{who}. Welcome to XMANDE."]
         if tasks or events:
             parts.append(f"Today you have {len(tasks)} tasks and {len(events)} events.")
         if emails:
             parts.append(f"There are {len(emails)} unread emails.")
         parts.append("What can I help you with?")
     else:
-        parts = [f"{greet}{who}. Selamat datang di XONE."]
+        parts = [f"{greet}{who}. Selamat datang di XMANDE."]
         if tasks or events:
             parts.append(f"Hari ini ada {len(tasks)} tugas dan {len(events)} acara.")
             if tasks:
@@ -96,7 +96,7 @@ def template(name: str, data: dict[str, Any], now: datetime, language: str = "id
     return {"spoken": " ".join(parts), "highlights": highlights, "source": "template"}
 
 
-PROMPT = """You are XONE, the user's personal assistant, greeting them the first time they open XONE today.
+PROMPT = """You are XMANDE, the user's personal assistant, greeting them the first time they open XMANDE today.
 Write the welcome they will HEAR (read aloud by a speech synthesizer) in {language_name}:
 - greet them by name ({name}) with the right greeting for {part}, and welcome them;
 - say what today's tasks are: the tasks and events below, and only those unread emails that seem to ask the user to do something (a request, a deadline, a meeting). Skip newsletters and notifications;

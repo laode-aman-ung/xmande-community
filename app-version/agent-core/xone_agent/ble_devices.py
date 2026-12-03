@@ -1,4 +1,4 @@
-"""Bluetooth Low Energy (BLE) actuators: nearby scan, and saved BLE devices, per XONE user.
+"""Bluetooth Low Energy (BLE) actuators: nearby scan, and saved BLE devices, per XMANDE user.
 
 A saved device is a name, the device's Bluetooth address, the GATT characteristic its
 commands are written to, named commands and a risk (see named_commands.py): "low" devices

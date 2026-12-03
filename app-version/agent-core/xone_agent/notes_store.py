@@ -1,4 +1,4 @@
-"""Keep notes (quick notes like Google Keep), one JSON file per XONE user.
+"""Keep notes (quick notes like Google Keep), one JSON file per XMANDE user.
 
 Kept in agent-core (not the renderer's localStorage) so the Assistant's tools can add to
 and search the same notes the Keep popup shows.
