@@ -146,9 +146,10 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function appIconPath(): string {
+  const fileName = APP_EDITION === "community" ? "icon-community.png" : "icon.png";
   return app.isPackaged
-    ? path.join(process.resourcesPath, "icon.png")
-    : path.join(__dirname, "../build/icon.png");
+    ? path.join(process.resourcesPath, fileName)
+    : path.join(__dirname, "../build", fileName);
 }
 
 function showMainWindow(): void {
