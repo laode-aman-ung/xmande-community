@@ -39,7 +39,7 @@ const BACKENDS = [
 
 // `node scripts/build-backends.mjs xone-agent` rebuilds just that one.
 const only = process.argv.slice(2);
-const selected = only.length ? BACKENDS.filter((b) => only.includes(b.name)) : BACKENDS;
+const selected = (only.length ? BACKENDS.filter((b) => only.includes(b.name)) : BACKENDS).filter((b) => existsSync(b.dir));
 for (const b of selected) rmSync(path.join(distPath, b.name), { recursive: true, force: true });
 rmSync(path.join(distPath, "xone.defaults.env"), { force: true });
 
