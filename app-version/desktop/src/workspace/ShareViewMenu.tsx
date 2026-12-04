@@ -39,7 +39,7 @@ const panel: CSSProperties = {
   position: "absolute",
   top: "calc(100% + 6px)",
   zIndex: 50,
-  width: 330,
+  width: 230,
   background: "var(--x-l3)",
   border: "1px solid var(--x-border-strong)",
   borderRadius: 12,
@@ -61,14 +61,11 @@ const item: CSSProperties = {
   cursor: "pointer",
 };
 
-function Choice({ icon, title, detail, disabled, onClick }: { icon: string; title: string; detail: string; disabled?: boolean; onClick: () => void }) {
+function Choice({ icon, title, detail, disabled, onClick }: { icon: string; title: string; detail?: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" style={{ ...item, opacity: disabled ? 0.45 : 1, cursor: disabled ? "default" : "pointer" }} disabled={disabled} onClick={onClick}>
-      <span style={{ fontSize: 20 }}>{icon}</span>
-      <span>
-        <span style={{ display: "block", fontSize: 13, fontWeight: 600 }}>{title}</span>
-        <span style={{ display: "block", fontSize: 11, color: "var(--x-text-2)" }}>{detail}</span>
-      </span>
+    <button type="button" title={detail} style={{ ...item, opacity: disabled ? 0.45 : 1, cursor: disabled ? "default" : "pointer" }} disabled={disabled} onClick={onClick}>
+      <span style={{ fontSize: 18 }}>{icon}</span>
+      <span style={{ fontSize: 13, fontWeight: 600 }}>{title}</span>
     </button>
   );
 }
@@ -500,35 +497,35 @@ export default function ShareViewMenu({
               </div>
               <Choice
                 icon="🪟"
-                title={slots.length >= 2 ? `Out-View (${slots.length} Tabs)` : "Out-View"}
+                title="Window"
                 detail={slots.length >= 2 ? `Share ${slots.length} tabs in Split / Grid window` : "A separate window to share in Zoom, Meet or Teams"}
                 disabled={busy}
                 onClick={() => void show("window")}
               />
               <Choice
-                icon="🖥"
-                title={slots.length >= 2 ? `External Display #2 (${slots.length} Tabs)` : "External Display #2"}
+                icon="🔌"
+                title="Cable"
                 detail={
                   displays > 1
                     ? slots.length >= 2
-                      ? `Full screen ${slots.length} tabs on monitor #2 / HDMI`
-                      : "Full screen on the second monitor or projector"
-                    : "Open Display #2 window (connect monitor #2 for full screen)"
+                      ? `Full screen ${slots.length} tabs on monitor #2 / HDMI / VGA`
+                      : "Full screen on external display via HDMI / mini-HDMI / VGA"
+                    : "Open external display window (connect HDMI / VGA cable for full screen)"
                 }
                 disabled={busy}
                 onClick={() => void show("display2")}
               />
               <Choice
                 icon="📡"
-                title="Wireless Display (Miracast)"
+                title="Miracast"
                 detail="Stream Out-View directly to a Miracast / Wireless Display"
                 disabled={busy}
                 onClick={() => void chooseMiracast()}
               />
-              <Choice icon="📺" title="Chromecast / TV" detail="The Out-View on a Chromecast or Google TV" disabled={busy} onClick={() => void chooseTv()} />
+              <Choice icon="📺" title="Chromecast" detail="The Out-View on a Chromecast or Google TV" disabled={busy} onClick={() => void chooseTv()} />
               <Choice
                 icon="🌐"
-                title={slots.length >= 2 ? `Open in Browser (${slots.length} Tabs)` : "Open in Browser"}
+                title="Browser"
                 detail="A link anyone on this network can open in Chrome — no TV or device needed"
                 disabled={busy || Boolean(browserUrl)}
                 onClick={() => void show("browser")}
