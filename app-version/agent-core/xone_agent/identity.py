@@ -20,7 +20,7 @@ from typing import Annotated, Any
 import httpx
 from fastapi import Depends, HTTPException, Request
 
-SERVER_BASE = os.environ.get("XONE_SERVER_URL", "https://xmande.ladeep.id").rstrip("/")
+SERVER_BASE = os.environ.get("XONE_SERVER_URL", "https://xmande.com").rstrip("/")
 _RECHECK_AFTER_S = 300
 _TIMEOUT_S = 5.0
 

@@ -6,7 +6,7 @@ export const AGENT_BASE = "http://127.0.0.1:8765";
 export const SERVER_BASE =
   localStorage.getItem("xone.serverUrl") ||
   import.meta.env.VITE_SERVER_URL ||
-  "https://xmande.ladeep.id";
+  "https://xmande.com";
 
 /** fetch() to agent-core with the per-launch access token it requires (see electron/main.ts). */
 let agentLoginToken: string | null = null;

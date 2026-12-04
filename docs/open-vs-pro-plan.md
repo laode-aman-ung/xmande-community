@@ -13,7 +13,7 @@ Menjalankan dua edisi XMANDE secara paralel dari **satu inti codebase** (`deskto
 
 | Aspek | XMANDE Community (Open Source) | XMANDE Pro (Closed / Subscription) |
 |---|---|---|
-| **Login & Retensi** | Wajib login Telegram via `xmande.ladeep.id` (analisis retensi & profil) | Wajib login Telegram via `xmande.ladeep.id` (status langganan & kuota) |
+| **Login & Retensi** | Wajib login Telegram via `xmande.com` (analisis retensi & profil) | Wajib login Telegram via `xmande.com` (status langganan & kuota) |
 | **Sumber LLM** | **0 token gratis.** Murni **BYOK** (input API key LLM sendiri di `keyring` lokal) & **Local AI** (Ollama / LM Studio) | **Gratis 100.000 token DeepSeek/bulan khusus Chat (non-workspace/tanpa eksekusi tool)** untuk pengguna aplikasi Pro, plus tier berlangganan (*Starter / Active Pro / Team*) untuk kerja agentic penuh di **AI Gateway `xone-server`** |
 | **Workspace & Agent Lokal** | Penuh (Terminal, Browser, Subagents, MCP, Notepad, PDF, Spreadsheet, Whiteboard, OCR, Out-View/Miracast, SSH, Smart Home, IoT) | Penuh (sama + sinkronisasi lintas perangkat) |
 | **Komunikasi Bawaan XMANDE** | Tidak termasuk / terkunci untuk edisi Pro | **Penuh:** XMANDE Chat, Kontak, WebRTC 1:1 Calls, Multi-Participant Meetings (`xone-coturn` TURN relay) |
@@ -37,7 +37,7 @@ Menjalankan dua edisi XMANDE secara paralel dari **satu inti codebase** (`deskto
 
 ### B. Alur AI Gateway pada Edisi Pro
 - API key penyedia LLM milik penyedia layanan **tidak pernah ditanam** di installer desktop maupun APK Android.
-- Klien Pro mengirim request ke `https://xmande.ladeep.id/ai/...` dengan JWT user → `xone-server` memverifikasi status langganan & kuota → `xone-server` meneruskan ke provider LLM menggunakan key server yang aman.
+- Klien Pro mengirim request ke `https://xmande.com/ai/...` dengan JWT user → `xone-server` memverifikasi status langganan & kuota → `xone-server` meneruskan ke provider LLM menggunakan key server yang aman.
 
 ---
 

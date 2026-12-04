@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "xoneBuild": "20261202-2215",
   "description": "XMANDE unified desktop app: coding agent + chat + mail + calls",
-  "homepage": "https://xone.ladeep.id",
+  "homepage": "https://xmande.com",
   "author": "La Ode Aman <laode_aman@ung.ac.id>",
   "main": "dist-electron/main.js",
   "type": "commonjs",

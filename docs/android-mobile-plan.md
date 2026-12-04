@@ -4,8 +4,8 @@
 
 ## 1. Model Akses & Positioning
 - **Eksklusif untuk Pengguna Pro / Berlangganan (*Closed Edition*):**
-  - Aplikasi Android hanya dapat digunakan oleh akun **Pro** (login Telegram via `xmande.ladeep.id` dengan status langganan aktif).
-  - Pengguna tidak perlu input API key LLM sendiri di ponsel; seluruh permintaan AI dialirkan aman melalui **AI Gateway di `xone-server` (`xmande.ladeep.id`)** dengan kuota langganan.
+  - Aplikasi Android hanya dapat digunakan oleh akun **Pro** (login Telegram via `xmande.com` dengan status langganan aktif).
+  - Pengguna tidak perlu input API key LLM sendiri di ponsel; seluruh permintaan AI dialirkan aman melalui **AI Gateway di `xone-server` (`xmande.com`)** dengan kuota langganan.
   - Tanpa akses *workspace* / direktori PC lokal (*No-Workspace Mode*), berfokus sebagai **asisten pribadi, pusat komunikasi bawaan XMANDE, studio dokumen/presentasi mobile, dan remote control** yang ringan dan siap pakai.
 
 ---
@@ -16,10 +16,10 @@
 - Berfokus pada *research*, *drafting* dokumen/email/pesan, ringkasan, tanya-jawab, manajemen tugas/agenda, dan kontrol alat.
 - Tanpa tool filesystem atau terminal lokal HP (lebih aman dan ringan).
 - **Pilihan LLM (Managed Pro Gateway):**
-  - Langsung memakai **AI Gateway terkelola di `xone-server` (`xmande.ladeep.id`)** sesuai paket langganan Pro—tanpa perlu konfigurasi atau input API key di ponsel.
+  - Langsung memakai **AI Gateway terkelola di `xone-server` (`xmande.com`)** sesuai paket langganan Pro—tanpa perlu konfigurasi atau input API key di ponsel.
 
 ### B. Semua Komunikasi (*Bawaan XMANDE + Omnichannel*)
-- **Komunikasi Bawaan XMANDE (`xone-server` + `xone-coturn` di `xmande.ladeep.id`):**
+- **Komunikasi Bawaan XMANDE (`xone-server` + `xone-coturn` di `xmande.com`):**
   - **XMANDE Chat & Messaging:** Chat langsung antar sesama pengguna XMANDE (sinkron dengan akun desktop).
   - **Login Telegram & Sinkronisasi Kontak XMANDE:** Cari dan tambah kontak sesama pengguna XMANDE berdasarkan nomor HP atau `@username`.
   - **WebRTC 1:1 Audio/Video Calls & Multi-Participant Meetings:** Panggilan suara/video dan rapat online bawaan XMANDE — memanfaatkan kamera depan/belakang, mikrofon, speaker, dan notifikasi panggilan masuk (*push/foreground service*) di Android.
@@ -58,7 +58,7 @@
 
 ## 4. Catatan Arsitektur Android
 - Tidak mem-bundle PyInstaller/Python (~300 MB) ke dalam APK.
-- Autentikasi Telegram, kontak, dan signaling WebRTC langsung terhubung ke `https://xmande.ladeep.id`.
+- Autentikasi Telegram, kontak, dan signaling WebRTC langsung terhubung ke `https://xmande.com`.
 - Agent chat di Android berjalan ringan langsung ke API LLM pilihan pengguna (atau melalui *remote agent* milik pengguna sendiri jika butuh akses workstation PC dari jarak jauh).
 
 ---
