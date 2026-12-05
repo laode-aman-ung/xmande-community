@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import AgentView from "./agent/AgentView";
 import ResizeHandle from "./layout/ResizeHandle";
 import AuthGate from "./auth/AuthGate";
@@ -137,7 +137,7 @@ const DOCK: AppEntry[] = [
   { tab: "pdf", label: "PDF", icon: "\u{1F4D1}", description: "Read and annotate PDF documents" },
   { tab: "spreadsheet", label: "Spreadsheet", icon: "\u{1F4CA}", description: "Tables and formulas; opens Excel and CSV" },
   { tab: "whiteboard", label: "Whiteboard", icon: "\u{1F3A8}", description: "Interactive whiteboard with multi-screen Share" },
-  { tab: "scanner", label: "Document Scanner", icon: "\u{1F9FE}", description: "Scan documents into PDFs" },
+  { tab: "scanner", label: "PDF Scanner", icon: "\u{1F9FE}", description: "Scan documents into PDFs" },
   // Photos & capture
   { tab: "image", label: "Image", icon: "\u{1F5BC}", description: "View and edit images" },
   { tab: "camera", label: "Camera", icon: "\u{1F4F7}", description: "Take photos and record videos" },
@@ -230,6 +230,11 @@ export default function App() {
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [openTabs, setOpenTabs] = useState<OpenAppInstance[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const [tabOverflow, setTabOverflow] = useState<{ canLeft: boolean; canRight: boolean }>({
+    canLeft: false,
+    canRight: false,
+  });
   const [appMinimized, setAppMinimized] = useState(false);
   const [appFullscreen, setAppFullscreen] = useState(false);
   const [gridMode, setGridMode] = useState(false);
@@ -250,6 +255,37 @@ export default function App() {
     clamp(loadNumber(SIDEBAR_WIDTH_KEY, DEFAULT_SIDEBAR_WIDTH), MIN_SIDEBAR_WIDTH, MAX_SIDEBAR_WIDTH),
   );
   const [assistantPct, setAssistantPct] = useState(() => loadNumber(ASSISTANT_PCT_KEY, DEFAULT_ASSISTANT_PCT));
+
+  const syncTabScroll = useCallback(() => {
+    const el = tabBarRef.current;
+    if (!el) {
+      setTabOverflow({ canLeft: false, canRight: false });
+      return;
+    }
+    const canLeft = el.scrollLeft > 2;
+    const canRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setTabOverflow((prev) =>
+      prev.canLeft === canLeft && prev.canRight === canRight ? prev : { canLeft, canRight },
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = tabBarRef.current;
+    if (!el) return;
+    syncTabScroll();
+    const ro = new ResizeObserver(() => syncTabScroll());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [syncTabScroll, openTabs.length, appFullscreen, assistantPct]);
+
+  useEffect(() => {
+    const el = tabBarRef.current;
+    if (!el || !activeTabId) return;
+    const activeEl = el.querySelector<HTMLElement>(".xone-tab.active");
+    activeEl?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    const t = window.setTimeout(syncTabScroll, 180);
+    return () => window.clearTimeout(t);
+  }, [activeTabId, openTabs.length, syncTabScroll]);
   const [plugins, setPlugins] = useState<PluginInfo[]>([]);
   const rowRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -760,6 +796,17 @@ export default function App() {
         keepEnabled
         sidebarHidden={sidebarHidden}
         onToggleSidebar={() => setSidebarHidden((v) => !v)}
+        hasOpenApps={openTabs.length > 0}
+        appPanelShown={isAppShowing}
+        onToggleAppPanel={() => {
+          if (openTabs.length === 0) return;
+          if (isAppShowing) {
+            setAppMinimized(true);
+            setAppFullscreen(false);
+          } else {
+            setAppMinimized(false);
+          }
+        }}
       />
       <div ref={rowRef} style={{ flex: 1, display: "flex", overflow: "hidden", position: "relative" }}>
         <div style={{ display: sidebarHidden ? "none" : "contents" }}>
@@ -793,16 +840,17 @@ export default function App() {
           />
         )}
 
-        <main ref={mainRef} style={{ flex: 1, minWidth: 0, overflow: "hidden", display: "flex", padding: 16 }}>
+        <main ref={mainRef} style={{ flex: 1, minWidth: 0, overflow: "hidden", display: "flex", position: "relative" }}>
           {/* The Assistant is always mounted: full width initially, split beside an open app, hidden when app is fullscreen. */}
           <div
             style={{
-              flex: isAppShowing ? `0 0 calc(${assistantPct}% - 6px)` : "1 1 0",
+              flex: isAppShowing ? `0 0 ${assistantPct}%` : "1 1 0",
               minWidth: MIN_ASSISTANT_PX,
               minHeight: 0,
               display: isAppShowing && appFullscreen ? "none" : "flex",
               flexDirection: "column",
               overflow: "auto",
+              padding: 16,
             }}
           >
             {briefingOpen && (
@@ -821,6 +869,7 @@ export default function App() {
           </div>
           {isAppShowing && !appFullscreen && (
             <ResizeHandle
+              straddle
               title="Drag to resize the Assistant and app (double-click to reset)"
               onDrag={dragSplit}
               onReset={() => setAssistantPct(DEFAULT_ASSISTANT_PCT)}
@@ -833,11 +882,34 @@ export default function App() {
                 flex: "1 1 0",
                 minWidth: MIN_APP_PX,
                 display: isAppShowing ? undefined : "none",
+                borderLeft: appFullscreen ? "none" : "1px solid var(--x-border)",
               }}
             >
               {/* No window header: the tabs and the window buttons share one row. */}
               <div className="xone-tab-row">
-              <div className="xone-tab-bar xone-hidden-scrollbar">
+              {(tabOverflow.canLeft || tabOverflow.canRight) && (
+                <button
+                  type="button"
+                  className="xone-window-action"
+                  style={{ width: 24, height: 24, fontSize: 14, opacity: tabOverflow.canLeft ? 1 : 0.35 }}
+                  disabled={!tabOverflow.canLeft}
+                  onClick={() => tabBarRef.current?.scrollBy({ left: -180, behavior: "smooth" })}
+                  title="Scroll tabs left"
+                  aria-label="Scroll tabs left"
+                >
+                  ‹
+                </button>
+              )}
+              <div
+                ref={tabBarRef}
+                className="xone-tab-bar xone-hidden-scrollbar"
+                onScroll={syncTabScroll}
+                onWheel={(e) => {
+                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+              >
                 {openTabs.map((inst) => {
                   const meta = resolveTabMeta(inst);
                   const sameCount = openTabs.filter((x) => x.app === inst.app).length;
@@ -895,6 +967,19 @@ export default function App() {
                   </button>
                 )}
               </div>
+              {(tabOverflow.canLeft || tabOverflow.canRight) && (
+                <button
+                  type="button"
+                  className="xone-window-action"
+                  style={{ width: 24, height: 24, fontSize: 14, opacity: tabOverflow.canRight ? 1 : 0.35 }}
+                  disabled={!tabOverflow.canRight}
+                  onClick={() => tabBarRef.current?.scrollBy({ left: 180, behavior: "smooth" })}
+                  title="Scroll tabs right"
+                  aria-label="Scroll tabs right"
+                >
+                  ›
+                </button>
+              )}
               {activeEntry && activeInstance && (
                   <div className="xone-tab-actions">
                   <button
@@ -904,17 +989,6 @@ export default function App() {
                     className={`xone-window-action${gridMode ? " active" : ""}`}
                   >
                     {"⊞"}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAppMinimized(true);
-                      setAppFullscreen(false);
-                    }}
-                    title="Minimize (kembali ke tampilan awal)"
-                    aria-label="Minimize"
-                    className="xone-window-action"
-                  >
-                    {"—"}
                   </button>
                   <button
                     onClick={() => setAppFullscreen((f) => !f)}

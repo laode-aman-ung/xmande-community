@@ -12,11 +12,15 @@ import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { type AndroidPhone, androidPhones } from "../lib/androidApi";
 import {
   type DevicePrinterInfo,
+  type LocalWorkerStatus,
+  getLocalWorkerStatus,
   getSmartHomeConfig,
   listDevicePrinters,
   probeWorkstation,
   saveSmartHomeConfig,
   saveWorkstation,
+  startLocalWorker,
+  stopLocalWorker,
 } from "../lib/api";
 import {
   type BleNearby,
@@ -307,6 +311,7 @@ type Step =
   | { kind: "tv-cast" }
   | { kind: "bt-device"; device: BluetoothDeviceInfo }
   | { kind: "ble-sensor"; device: BleNearby }
+  | { kind: "worker-share" }
   | { kind: "done"; name: string; say: string[]; tests: Test[] };
 
 /** A button on the last screen that tries the new device right away (the user's own click). */
@@ -348,6 +353,7 @@ const TITLES: Record<Step["kind"], string> = {
   "tv-cast": "Chromecast / Google TV",
   "bt-device": "Bluetooth device",
   "ble-sensor": "Bluetooth sensor",
+  "worker-share": "Share this PC as Worker",
   done: "All set",
 };
 
@@ -385,6 +391,7 @@ export default function ConnectDeviceWizard({ onClose, onChanged }: { onClose: (
               <Choice icon="📶" title="Over Wi-Fi" detail="Smart plugs, Home Assistant, phones, Chromecast / Google TV" onClick={() => setStep({ kind: "wifi" })} />
               <Choice icon="🔵" title="With Bluetooth" detail="Sensors and gadgets nearby, Bluetooth boards" onClick={() => setStep({ kind: "bluetooth" })} />
               <Choice icon="🖥" title="Another computer" detail="A server, PC or Raspberry Pi on your network" onClick={() => setStep({ kind: "remote" })} />
+              <Choice icon="⚡" title="Share this PC as Worker" detail="Show a QR code so your phone can connect to this PC as a Worker" onClick={() => setStep({ kind: "worker-share" })} />
               <Choice icon="🤖" title="A robot" detail="A humanoid or other robot — over Wi-Fi or a servo cable" onClick={() => setStep({ kind: "robot" })} />
               <Choice icon="🚗" title="A smart car" detail="A robot car kit, a ROS rover, or your own connected car" onClick={() => setStep({ kind: "car" })} />
               <Choice icon="🛸" title="A drone" detail="DJI/Ryze Tello, or an ArduPilot / PX4 drone" onClick={() => setStep({ kind: "drone" })} />
@@ -394,6 +401,7 @@ export default function ConnectDeviceWizard({ onClose, onChanged }: { onClose: (
         )}
 
         {step.kind === "cable" && <CableStep onBoard={(port, label) => setStep({ kind: "board", port, label, back: step })} onBack={() => setStep({ kind: "channel" })} />}
+        {step.kind === "worker-share" && <WorkerShareStep onBack={() => setStep({ kind: "channel" })} onChanged={onChanged} />}
 
         {step.kind === "bluetooth" && (
           <BluetoothStep
@@ -1931,6 +1939,59 @@ function TvCastStep({ onBack, onFound }: { onBack: () => void; onFound: (tv: Cas
           {devices === null ? "Looking…" : "↻ Look again"}
         </button>
       </Footer>
+    </div>
+  );
+}
+
+function WorkerShareStep({ onBack, onChanged }: { onBack: () => void; onChanged: () => void }) {
+  const [status, setStatus] = useState<LocalWorkerStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getLocalWorkerStatus().then(setStatus).catch(() => setStatus(null));
+  }, []);
+
+  async function toggle() {
+    setBusy(true);
+    setError(null);
+    try {
+      const next = status?.active ? await stopLocalWorker() : await startLocalWorker();
+      setStatus(next);
+      onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <p style={{ ...hint, margin: 0 }}>
+        Turn on Worker Mode so your phone (on the same Wi-Fi) can scan the QR code via <strong>Add Actuator</strong> and run jobs on this PC.
+      </p>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "var(--x-l4)" }}>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>Act as Worker</div>
+          <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>
+            {status?.active ? `Running at ${status.url}` : "Off"}
+          </div>
+        </div>
+        <button type="button" style={status?.active ? button : primary} disabled={busy} onClick={() => void toggle()}>
+          {busy ? "Working…" : status?.active ? "Turn Off" : "Turn On"}
+        </button>
+      </div>
+      {status?.active && status.qr_svg_data_url && (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: 12, background: "#ffffff", borderRadius: 12 }}>
+          <img src={status.qr_svg_data_url} alt="Worker QR Code" style={{ width: 200, height: 200 }} />
+          <div style={{ fontSize: 11, color: "#333", fontFamily: "monospace", textAlign: "center" }}>
+            {status.url}
+          </div>
+        </div>
+      )}
+      {error && <div style={{ color: "var(--x-danger)", fontSize: 12 }}>{error}</div>}
+      <Footer onBack={onBack} />
     </div>
   );
 }

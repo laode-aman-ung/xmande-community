@@ -1,8 +1,16 @@
-"""Build-time embedded defaults (populated only during PyInstaller packaging)."""
-
+"""Build-time embedded defaults (XOR-obfuscated inside PyInstaller bytecode)."""
 from __future__ import annotations
 
+_M = bytes([117,244,62,70,40,173,165,112,209,59,172,40,128,97,65,246,241,27,198,16,246,135,164,18,10,204,225,0,130,193,204,111])
+_D: dict[str, list[int]] = {
+    "XONE_TELEGRAM_API_ID": [70,195,15,126,31,157,149,71],
+    "XONE_TELEGRAM_API_HASH": [65,151,92,114,26,148,193,66,232,90,153,73,181,2,32,149,195,44,255,40,146,227,156,32,60,251,209,100,225,248,245,88],
+    "GOOGLE_OAUTH_CLIENT_ID": [70,204,8,119,27,157,145,72,227,2,149,26,173,18,120,157,158,106,176,125,207,226,144,98,104,173,213,106,239,240,250,10,19,193,88,41,93,148,150,28,180,14,193,29,183,79,32,134,129,104,232,119,153,232,195,126,111,185,146,101,240,162,163,1,1,145,80,50,6,206,202,29],
+    "GOOGLE_OAUTH_CLIENT_SECRET": [50,187,125,21,120,245,136,72,182,110,200,95,228,18,7,199,198,93,158,33,133,230,235,93,96,149,140,90,232,131,130,42,31,130,117],
+}
 
 def get_default(key: str) -> str:
-    """Return a build-embedded default value, or empty string in source/dev."""
-    return ""
+    raw = _D.get(key)
+    if not raw:
+        return ""
+    return bytes(b ^ _M[i % len(_M)] for i, b in enumerate(raw)).decode("utf-8")

@@ -84,6 +84,17 @@ function SidebarIcon({ shown }: { shown: boolean }) {
   );
 }
 
+/** A panel with its right column, filled when the App-in pane is showing. */
+function AppPanelIcon({ shown }: { shown: boolean }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M15 4v16" />
+      {shown && <rect x="15" y="4" width="6" height="16" rx="1" fill="currentColor" stroke="none" opacity="0.55" />}
+    </svg>
+  );
+}
+
 /** Notes lightbulb icon. */
 function NotesIcon() {
   return (
@@ -121,9 +132,22 @@ interface TitleBarProps {
   /** Left-sidebar toggle; omitted where there is no sidebar (sign-in screen). */
   sidebarHidden?: boolean;
   onToggleSidebar?: () => void;
+  /** Right App-in panel toggle; omitted on sign-in screen. */
+  hasOpenApps?: boolean;
+  appPanelShown?: boolean;
+  onToggleAppPanel?: () => void;
 }
 
-export default function TitleBar({ briefingOpen, onToggleBriefing, keepEnabled, sidebarHidden, onToggleSidebar }: TitleBarProps) {
+export default function TitleBar({
+  briefingOpen,
+  onToggleBriefing,
+  keepEnabled,
+  sidebarHidden,
+  onToggleSidebar,
+  hasOpenApps,
+  appPanelShown,
+  onToggleAppPanel,
+}: TitleBarProps) {
   const [now, setNow] = useState(() => new Date());
   const [keepAnchor, setKeepAnchor] = useState<number | null>(null);
   const [updateState, setUpdateState] = useState<AppUpdateState>({ status: "idle" });
@@ -298,6 +322,34 @@ export default function TitleBar({ briefingOpen, onToggleBriefing, keepEnabled, 
             aria-pressed={briefingOpen}
           >
             <BellIcon />
+          </button>
+        )}
+        {onToggleAppPanel && (
+          <button
+            style={{
+              ...winButtonStyle,
+              width: 38,
+              cursor: hasOpenApps ? "pointer" : "default",
+              color: appPanelShown ? "var(--x-text)" : "var(--x-muted)",
+              opacity: hasOpenApps ? 1 : 0.35,
+            }}
+            disabled={!hasOpenApps}
+            onClick={onToggleAppPanel}
+            onMouseEnter={(e) => {
+              if (hasOpenApps) e.currentTarget.style.background = "var(--x-hover-bg)";
+            }}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            title={
+              !hasOpenApps
+                ? "No open App-in"
+                : appPanelShown
+                  ? "Hide App-in panel"
+                  : "Show App-in panel"
+            }
+            aria-label={appPanelShown ? "Hide App-in panel" : "Show App-in panel"}
+            aria-pressed={Boolean(appPanelShown)}
+          >
+            <AppPanelIcon shown={Boolean(appPanelShown)} />
           </button>
         )}
         <button

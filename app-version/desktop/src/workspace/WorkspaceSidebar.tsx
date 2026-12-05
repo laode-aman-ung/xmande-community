@@ -504,6 +504,7 @@ export default function WorkspaceSidebar({
                       }}
                     />
                   ) : (
+                    <>
                     <button
                       onClick={() => handleSelectThread(t.workspacePath, t)}
                       title={`${t.title}\n${t.workspacePath}`}
@@ -553,6 +554,31 @@ export default function WorkspaceSidebar({
                         <span style={{ flexShrink: 0 }}>{msgCount} msg</span>
                       </div>
                     </button>
+                    <button
+                      type="button"
+                      aria-label="Thread actions"
+                      title="Thread actions"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setContextMenu({ thread: t, x: rect.left, y: rect.bottom + 2 });
+                      }}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        color: "var(--x-muted)",
+                        cursor: "pointer",
+                        padding: "4px 6px",
+                        marginRight: 2,
+                        borderRadius: 4,
+                        fontSize: 14,
+                        lineHeight: 1,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {"⋮"}
+                    </button>
+                    </>
                   )}
                 </div>
               );

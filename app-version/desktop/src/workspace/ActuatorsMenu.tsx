@@ -7,7 +7,9 @@ import { type PcInfo, pcInfo } from "../lib/actuatorsApi";
 import {
   type DevicePrinterInfo,
   type DeviceScannerInfo,
+  type LocalWorkerStatus,
   type WorkstationInfo,
+  getLocalWorkerStatus,
   getSmartHomeConfig,
   listDevicePrinters,
   listDeviceScanners,
@@ -134,6 +136,7 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
   const [scanners, setScanners] = useState<DeviceScannerInfo[]>([]);
   const [phones, setPhones] = useState<AndroidPhone[]>([]);
   const [workstations, setWorkstations] = useState<WorkstationInfo[]>([]);
+  const [localWorker, setLocalWorker] = useState<LocalWorkerStatus | null>(null);
   const [bleDevices, setBleDevices] = useState<SavedItem[]>([]);
   const [btClassic, setBtClassic] = useState<BluetoothDeviceInfo[]>([]);
   const [robots, setRobots] = useState<Robot[]>([]);
@@ -161,6 +164,7 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
     listDeviceScanners().then((v) => setScanners(list(v))).catch(() => setScanners([]));
     androidPhones().then((r) => setPhones(list(r?.phones))).catch(() => setPhones([]));
     listWorkstations().then((v) => setWorkstations(list(v))).catch(() => setWorkstations([]));
+    getLocalWorkerStatus().then(setLocalWorker).catch(() => setLocalWorker(null));
     listBleDevices()
       .then((v) => setBleDevices(list(v).map((d) => ({ id: d.id, name: d.name, detail: d.address }))))
       .catch(() => setBleDevices([]));
@@ -288,6 +292,9 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
                 <div style={{ padding: "4px 16px 8px", fontSize: 12, color: "var(--x-text-2)" }}>Checking…</div>
               ) : (
                 <DeviceRow name="This PC" detail={pcSummary} />
+              )}
+              {localWorker?.active && (
+                <DeviceRow name="Worker Mode (QR)" detail={localWorker.url || "Running"} ok />
               )}
             </PopupSection>
           )}

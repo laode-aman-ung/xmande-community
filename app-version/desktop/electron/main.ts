@@ -271,7 +271,7 @@ function spawnBackends(): void {
       XONE_DATA_DIR: dataDir,
       XONE_DATABASE_URL: `sqlite:///${dbPath}`,
       XONE_AGENT_TOKEN: AGENT_TOKEN,
-      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xmande.com",
+      XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xone.ladeep.id",
     };
     spawnBundledBackend("xone-agent", env);
     spawnBundledBackend("xone-server", env);
@@ -1011,7 +1011,7 @@ interface AppUpdateState {
 }
 
 const UPDATE_MANIFEST_URL =
-  process.env.XONE_UPDATE_URL || "https://xmande.com/downloads/version.json";
+  process.env.XONE_UPDATE_URL || "https://xone.ladeep.id/downloads/version.json";
 
 let appUpdateState: AppUpdateState = { status: "idle" };
 
@@ -1189,6 +1189,9 @@ async function installAppUpdate(): Promise<void> {
   }
 }
 
+ipcMain.on("get-agent-token", (event) => {
+  event.returnValue = AGENT_TOKEN;
+});
 ipcMain.handle("app-update-state", () => appUpdateState);
 ipcMain.handle("app-update-check", () => checkForAppUpdate());
 ipcMain.handle("app-update-install", () => installAppUpdate());

@@ -22,7 +22,8 @@ import re
 from typing import Any
 from urllib.parse import parse_qs
 
-TOKEN_HEADER = b"x-xone-token"
+TOKEN_HEADER = b"x-xmande-token"
+LEGACY_TOKEN_HEADER = b"x-xone-token"
 # /whatsapp/webhook: Meta's servers call this directly from the public internet and have no
 # way to know XONE_AGENT_TOKEN. Trust there comes from HMAC-SHA256 signature verification
 # against the user's own WhatsApp App Secret instead (see whatsapp_routes.py) — that check
@@ -82,7 +83,7 @@ class AgentTokenMiddleware:
                 return
             await self.app(scope, receive, send)
             return
-        supplied = headers.get(TOKEN_HEADER, b"").decode(errors="replace") or None
+        supplied = (headers.get(TOKEN_HEADER) or headers.get(LEGACY_TOKEN_HEADER) or b"").decode(errors="replace") or None
         is_plugin_ui = scope["method"] == "GET" and scope["path"].startswith("/plugins/") and "/ui/" in scope["path"]
         if supplied is None and (scope["path"] in _QUERY_TOKEN_PATHS or is_plugin_ui):
             supplied = (parse_qs(scope.get("query_string", b"").decode()).get("token") or [None])[0]

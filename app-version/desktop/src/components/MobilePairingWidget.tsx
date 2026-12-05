@@ -14,9 +14,10 @@ import {
 interface Props {
   mode: MobilePairingMode;
   onReceive: (item: MobileInboxItem) => void;
+  iconOnly?: boolean;
 }
 
-export default function MobilePairingWidget({ mode, onReceive }: Props) {
+export default function MobilePairingWidget({ mode, onReceive, iconOnly = false }: Props) {
   const [open, setOpen] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -47,26 +48,43 @@ export default function MobilePairingWidget({ mode, onReceive }: Props) {
   }, [connected]);
 
   async function toggle() {
-    if (open || sessionActive) {
-      stopSession();
+    if (open) {
+      closePopupOnly();
       return;
     }
     setError(null);
-    setConnected(false);
     setOpen(true);
+    if (sessionActive && pairing) {
+      return;
+    }
+    setConnected(false);
     setSessionActive(true);
     try {
       const info = await startMobilePairing(mode);
       setPairing(info);
       if (info.connected) {
         setConnected(true);
-        setOpen(false);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setSessionActive(false);
     }
   }
+
+  useEffect(() => {
+    let cancelled = false;
+    void getMobilePairingStatus()
+      .then((st) => {
+        if (cancelled || !st.active) return;
+        setSessionActive(true);
+        setConnected(Boolean(st.connected));
+        setPairing(st);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -122,12 +140,37 @@ export default function MobilePairingWidget({ mode, onReceive }: Props) {
 
   return (
     <div ref={containerRef} style={{ display: "inline-flex", flexDirection: "column", gap: 6, position: "relative" }}>
-      <button onClick={() => void toggle()}>
-        {open
-          ? "Close Phone Pairing"
-          : sessionActive && connected
-            ? `Phone Connected${receivedCount > 0 ? ` (${receivedCount})` : ""} · Disconnect`
-            : "Pair Phone via QR"}
+      <button
+        onClick={() => void toggle()}
+        title={
+          open
+            ? "Close Phone Pairing"
+            : sessionActive && connected
+              ? `Phone Connected${receivedCount > 0 ? ` (${receivedCount})` : ""}`
+              : "Pair Phone via QR"
+        }
+        aria-label="Pair Phone via QR"
+        style={iconOnly ? { display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 8px" } : undefined}
+      >
+        {iconOnly ? (
+          <>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" />
+            </svg>
+            {sessionActive && connected && (
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--x-success)" }} />
+            )}
+          </>
+        ) : open ? (
+          "Close Phone Pairing"
+        ) : sessionActive && connected ? (
+          `Phone Connected${receivedCount > 0 ? ` (${receivedCount})` : ""}`
+        ) : (
+          "Pair Phone via QR"
+        )}
       </button>
       {open && (
         <div
@@ -184,8 +227,13 @@ export default function MobilePairingWidget({ mode, onReceive }: Props) {
             </div>
           )}
           <div style={{ fontSize: 11, color: "var(--x-success)" }}>
-            Received from phone: {receivedCount}
+            {connected ? `Phone connected · Received: ${receivedCount}` : `Received from phone: ${receivedCount}`}
           </div>
+          {sessionActive && (
+            <button onClick={stopSession} style={{ color: "var(--x-danger)" }}>
+              Disconnect Phone
+            </button>
+          )}
         </div>
       )}
     </div>

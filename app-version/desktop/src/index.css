@@ -167,10 +167,10 @@ body {
   display: flex;
   flex-direction: column;
   background: var(--x-surface);
-  border: 1px solid var(--x-border);
-  border-radius: 12px;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: var(--x-shadow);
+  box-shadow: none;
 }
 
 .xone-window-header {

@@ -9,7 +9,9 @@ import { contextBridge, ipcRenderer } from "electron";
 // Per-launch secret agent-core requires on every request (see main.ts); handed to
 // this window only, via its command line.
 const agentToken =
-  process.argv.find((arg) => arg.startsWith("--xone-agent-token="))?.slice("--xone-agent-token=".length) ?? "";
+  process.argv.find((arg) => arg.startsWith("--xone-agent-token="))?.slice("--xone-agent-token=".length) ||
+  (ipcRenderer.sendSync("get-agent-token") as string) ||
+  "";
 
 contextBridge.exposeInMainWorld("xone", {
   agentToken,

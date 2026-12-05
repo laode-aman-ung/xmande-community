@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  type LocalWorkerStatus,
   type WorkerHardwareInfo,
   type WorkerJobInfo,
   type WorkstationInfo,
@@ -7,6 +8,7 @@ import {
   type WorkstationRunResult,
   cancelWorkstationJob,
   deleteWorkstation,
+  getLocalWorkerStatus,
   getWorkstationJob,
   listWorkstationJobs,
   listWorkstations,
@@ -14,6 +16,8 @@ import {
   probeWorkstationWorker,
   runOnWorkstation,
   saveWorkstation,
+  startLocalWorker,
+  stopLocalWorker,
   submitWorkstationJob,
   transferWorkstationFile,
 } from "../lib/api";
@@ -49,16 +53,31 @@ export default function WorkstationsView() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localWorker, setLocalWorker] = useState<LocalWorkerStatus | null>(null);
 
   async function refresh() {
     try {
-      const list = await listWorkstations();
+      const [list, lw] = await Promise.all([listWorkstations(), getLocalWorkerStatus()]);
       setItems(list);
+      setLocalWorker(lw);
       if (list.length > 0 && (!selectedId || !list.some((w) => w.id === selectedId))) {
         setSelectedId(list[0].id);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function toggleLocalWorker() {
+    setBusy(true);
+    setError(null);
+    try {
+      const next = localWorker?.active ? await stopLocalWorker() : await startLocalWorker();
+      setLocalWorker(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -215,7 +234,59 @@ export default function WorkstationsView() {
   }
 
   return (
-    <div style={{ display: "flex", gap: 16, height: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%" }}>
+      {/* Act as Worker (Share This PC via QR) */}
+      <div
+        style={{
+          padding: 12,
+          borderRadius: 10,
+          background: "var(--x-l1)",
+          border: localWorker?.active ? "1px solid var(--x-info)" : "1px solid var(--x-border)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 220 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <strong style={{ fontSize: 13 }}>Act as Worker (Share This PC)</strong>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(localWorker?.active)}
+                disabled={busy}
+                onChange={() => void toggleLocalWorker()}
+              />
+              <span>{localWorker?.active ? "Online (Ready for Phone)" : "Off"}</span>
+            </label>
+          </div>
+          {localWorker?.hardware && (
+            <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>
+              {localWorker.hardware.hostname} · {localWorker.hardware.os} · {localWorker.hardware.cpu_cores} cores
+              {localWorker.hardware.ram_gb ? ` · ${localWorker.hardware.ram_gb} GB RAM` : ""}
+              {localWorker.hardware.gpu ? ` · ${localWorker.hardware.gpu}` : ""}
+            </div>
+          )}
+          {localWorker?.active && localWorker.url && (
+            <div style={{ fontSize: 11, color: "var(--x-info)", fontFamily: "monospace" }}>
+              {localWorker.url} · Scan QR with XMANDE Mobile
+            </div>
+          )}
+        </div>
+        {localWorker?.active && localWorker.qr_svg_data_url && (
+          <div style={{ background: "#fff", padding: 6, borderRadius: 8, flexShrink: 0 }}>
+            <img
+              src={localWorker.qr_svg_data_url}
+              alt="Worker Pairing QR"
+              style={{ width: 116, height: 116, display: "block" }}
+            />
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 16, flex: 1, minHeight: 0 }}>
       <div style={{ width: 250, display: "flex", flexDirection: "column", gap: 10, flexShrink: 0 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <strong>Workstations (SSH)</strong>
@@ -511,6 +582,7 @@ export default function WorkstationsView() {
             )}
           </>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import type { AppTab, FileViewerApp } from "../App";
+import { IS_PRO_EDITION } from "../lib/edition";
+import { DOC_STUDIO_PLAYBOOK, parseDocStudioDirectives } from "../documents/docStudioPlaybook";
 import {
   type AgentChatMessage,
   type AuthSession,
@@ -2238,7 +2240,27 @@ export default function AgentView({
   const [slashCommands, setSlashCommands] = useState<SlashCommandInfo[]>([]);
   const [contextUsage, setContextUsage] = useState<{ tokens: number; chars: number }>({ tokens: 0, chars: 0 });
   const [pendingImages, setPendingImages] = useState<ChatImageAttachment[]>([]);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const attachMenuRef = useRef<HTMLDivElement>(null);
   const [runningBgTasks, setRunningBgTasks] = useState<BackgroundTaskInfo[]>([]);
+
+  useEffect(() => {
+    if (!showAttachMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (attachMenuRef.current && !attachMenuRef.current.contains(e.target as Node)) {
+        setShowAttachMenu(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowAttachMenu(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showAttachMenu]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   // Up/Down-arrow recall of past prompts, scoped to the current thread (cleared on thread switch).
@@ -2420,6 +2442,8 @@ export default function AgentView({
         const providers = await fetchProviders();
         for (const p of providers) {
           if (p.implemented === false || p.name === "ollama" || p.name === "echo") continue;
+          if (!IS_PRO_EDITION && p.name === "xone_pro") continue;
+          if (IS_PRO_EDITION && p.requires_api_key) continue;
           if (!p.requires_api_key) {
             choices.push({ provider: p.name, model: p.default_model, kind: p.kind });
             continue;
@@ -2583,13 +2607,27 @@ export default function AgentView({
     const pendingBashCmds = new Map<string, string>();
     const pendingCastCalls = new Set<string>();
 
+    const isDocStudioTurn =
+      IS_PRO_EDITION &&
+      (userMessage.toLowerCase().includes("document studio") ||
+        historyBefore.some(
+          (h) =>
+            h.content.toLowerCase().includes("document studio") ||
+            h.content.includes("[DOC_CHIPS:"),
+        ));
+    const hasPlaybookInHistory = historyBefore.some((h) => h.content.includes("XMANDE Document Studio Playbook"));
+    const payloadMessage =
+      isDocStudioTurn && !hasPlaybookInHistory
+        ? `${DOC_STUDIO_PLAYBOOK}\n\n---\nUser request: ${userMessage}`
+        : userMessage;
+
     try {
       await streamAgentChat(
         {
           provider: llmConfig.provider,
           model: llmConfig.model,
           history: historyBefore,
-          message: userMessage,
+          message: payloadMessage,
           images: attachedImages,
           cwd: effectiveCwd,
           approval_mode: mode,
@@ -3011,10 +3049,10 @@ export default function AgentView({
   }
 
   /** Sends the prompt box (or queues it if the current thread is already running). */
-  async function send(voiceTurn?: { text: string; onTextDelta: (delta: string) => void }) {
+  async function send(voiceTurn?: { text: string; onTextDelta: (delta: string) => void }, overrideText?: string) {
     historyNavRef.current = null;
     stickToBottomRef.current = true;
-    const rawText = (voiceTurn ? voiceTurn.text : input).trim();
+    const rawText = (voiceTurn ? voiceTurn.text : (overrideText ?? input)).trim();
     if (!voiceTurn && rawText.toLowerCase() === "/clear") {
       setInput("");
       setPendingImages([]);
@@ -3052,6 +3090,17 @@ export default function AgentView({
     }
 
     await runThreadTurn(currentThread, userMessage, undefined, imagesToSend.length > 0 ? imagesToSend : undefined);
+  }
+
+  const [docStudioNotes, setDocStudioNotes] = useState("");
+
+  function sendQuickText(text: string) {
+    if (!thread) return;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const existingRun = runsRef.current.get(thread.id);
+    if (existingRun?.running) return;
+    void runThreadTurn(thread, trimmed);
   }
 
   function stop() {
@@ -3330,6 +3379,7 @@ export default function AgentView({
       );
     }
     if (widget.kind === "send_mail") {
+      if (!IS_PRO_EDITION) return null;
       return (
         <div key={key} style={cardContainerStyle}>
           <SendMailCard widget={widget} token={session.token} />
@@ -3337,6 +3387,7 @@ export default function AgentView({
       );
     }
     if (widget.kind === "send_chat") {
+      if (!IS_PRO_EDITION) return null;
       return (
         <div key={key} style={cardContainerStyle}>
           <SendChatCard widget={widget} token={session.token} />
@@ -3654,6 +3705,75 @@ export default function AgentView({
           onScroll={updateScrollButton}
           style={{ flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: 8 }}
         >
+        {visibleMessages.length === 0 && (
+          <div
+            style={{
+              margin: "auto",
+              maxWidth: 540,
+              width: "100%",
+              padding: 18,
+              borderRadius: 14,
+              background: "var(--x-l1)",
+              border: "1px solid var(--x-border)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  background: "var(--x-accent-soft)",
+                  color: "var(--x-info)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9z" />
+                </svg>
+              </div>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 600 }}>How can I help you?</div>
+                <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>
+                  Ask anything, attach files/images, or pick a quick prompt.
+                </div>
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {[
+                "Summarize today's priorities and action items",
+                "Brainstorm ideas or draft a quick message",
+                "Explain a concept or analyze an attached file",
+              ].map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => {
+                    setInput(prompt);
+                  }}
+                  style={{
+                    textAlign: "left",
+                    padding: "9px 12px",
+                    borderRadius: 10,
+                    border: "1px solid var(--x-border)",
+                    background: "var(--x-l0)",
+                    color: "var(--x-text)",
+                    fontSize: 12.5,
+                    cursor: "pointer",
+                  }}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {visibleMessages.map((m, i) =>
           m.role === "widget" && m.widget ? (
             renderWidget(m.widget, i)
@@ -3692,9 +3812,121 @@ export default function AgentView({
                   <pre style={{ margin: "4px 0 0", whiteSpace: "pre-wrap", fontFamily: "inherit" }}>{m.thinking}</pre>
                 </details>
               )}
-              {m.role === "assistant" ? (
-                <MarkdownText text={m.text} baseDir={thread?.workspacePath} />
-              ) : (
+              {m.role === "assistant" ? (() => {
+                const { cleanText, chips, showFilesCard, showNotesCard } = parseDocStudioDirectives(m.text);
+                const isLatest = i === visibleMessages.length - 1;
+                return (
+                  <>
+                    <MarkdownText text={cleanText} baseDir={thread?.workspacePath} />
+                    {IS_PRO_EDITION && isLatest && !busy && (chips.length > 0 || showFilesCard || showNotesCard) && (
+                      <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                        {chips.length > 0 && (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                            {chips.map((chip) => (
+                              <button
+                                key={chip}
+                                type="button"
+                                onClick={() => {
+                                  if (chip.toLowerCase() === "other") {
+                                    setInput("Other: ");
+                                  } else {
+                                    sendQuickText(chip);
+                                  }
+                                }}
+                                style={{
+                                  padding: "5px 10px",
+                                  borderRadius: 999,
+                                  border: "1px solid var(--x-border-strong)",
+                                  background: "var(--x-l0)",
+                                  color: "var(--x-text)",
+                                  fontSize: 12,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                {chip}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {showFilesCard && (
+                          <div
+                            style={{
+                              padding: 10,
+                              borderRadius: 10,
+                              border: "1px solid var(--x-border)",
+                              background: "var(--x-l0)",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 6,
+                            }}
+                          >
+                            <div style={{ fontSize: 12, fontWeight: 600 }}>
+                              Attach or Scan Input Files (Multi-File)
+                            </div>
+                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              <button
+                                type="button"
+                                onClick={() => void attachFile()}
+                                style={{ padding: "5px 10px", fontSize: 12 }}
+                              >
+                                Browse Files
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenApp("scanner")}
+                                style={{ padding: "5px 10px", fontSize: 12 }}
+                              >
+                                PDF Scanner
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {showNotesCard && (
+                          <div
+                            style={{
+                              padding: 10,
+                              borderRadius: 10,
+                              border: "1px solid var(--x-border)",
+                              background: "var(--x-l0)",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 6,
+                            }}
+                          >
+                            <div style={{ fontSize: 12, fontWeight: 600 }}>
+                              Additional Notes / Special Requirements (Optional)
+                            </div>
+                            <textarea
+                              value={docStudioNotes}
+                              onChange={(e) => setDocStudioNotes(e.target.value)}
+                              placeholder="Add special instructions, focus points, word limits, or leave blank..."
+                              rows={2}
+                              style={{ fontSize: 12, padding: 6, width: "100%", resize: "vertical" }}
+                            />
+                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const notes = docStudioNotes.trim();
+                                  setDocStudioNotes("");
+                                  sendQuickText(
+                                    notes
+                                      ? `Additional notes: ${notes}\n\nPlease generate the full document now.`
+                                      : "No additional notes. Please generate the full document now.",
+                                  );
+                                }}
+                                style={{ padding: "6px 12px", fontSize: 12, fontWeight: 600 }}
+                              >
+                                Generate Document
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
+              })() : (
                 m.text
               )}
               {m.verificationWarning && (
@@ -3989,42 +4221,122 @@ export default function AgentView({
               e.target.value = "";
             }}
           />
-          <button
-            onClick={attachFile}
-            title="Attach a file path (@path)"
-            style={{
-              flexShrink: 0,
-              width: 26,
-              height: 26,
-              borderRadius: "50%",
-              border: "1px solid var(--x-border-strong)",
-              background: "transparent",
-              color: "var(--x-text)",
-              fontSize: 15,
-              lineHeight: 1,
-              cursor: "pointer",
-            }}
-          >
-            +
-          </button>
-          <button
-            onClick={() => imageInputRef.current?.click()}
-            title="Attach image(s) for visual understanding (or paste Ctrl+V)"
-            style={{
-              flexShrink: 0,
-              width: 26,
-              height: 26,
-              borderRadius: "50%",
-              border: "1px solid var(--x-border-strong)",
-              background: "transparent",
-              color: "var(--x-text)",
-              fontSize: 13,
-              lineHeight: 1,
-              cursor: "pointer",
-            }}
-          >
-            🖼
-          </button>
+          <div ref={attachMenuRef} style={{ position: "relative", flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={() => setShowAttachMenu((v) => !v)}
+              title="Attach file, image, camera, PDF Scanner, or Document Studio"
+              aria-label="Open attachment menu"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: "50%",
+                border: "none",
+                background: "var(--x-info)",
+                color: "#fff",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+            {showAttachMenu && (
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "100%",
+                  left: 0,
+                  marginBottom: 10,
+                  width: 288,
+                  padding: 12,
+                  borderRadius: 16,
+                  background: "var(--x-l2)",
+                  border: "1px solid var(--x-border-strong)",
+                  boxShadow: "var(--x-shadow-pop)",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: 8,
+                  zIndex: 50,
+                }}
+              >
+                {[
+                  {
+                    label: "File",
+                    tint: "#F4511E",
+                    path: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8",
+                    onClick: () => void attachFile(),
+                  },
+                  {
+                    label: "Images",
+                    tint: "#0F9D58",
+                    path: "M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21",
+                    onClick: () => imageInputRef.current?.click(),
+                  },
+                  {
+                    label: "Camera",
+                    tint: "#1A73E8",
+                    path: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+                    onClick: () => onOpenApp("camera"),
+                  },
+                  {
+                    label: "PDF Scanner",
+                    tint: "#4A90E2",
+                    path: "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16",
+                    onClick: () => onOpenApp("scanner"),
+                  },
+                  {
+                    label: "Document Studio",
+                    tint: "#8E24AA",
+                    path: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z",
+                    onClick: () => void send(undefined, "Use Document Studio"),
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      setShowAttachMenu(false);
+                      item.onClick();
+                    }}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "8px 4px",
+                      borderRadius: 12,
+                      border: "none",
+                      background: "transparent",
+                      color: "var(--x-text)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: "50%",
+                        background: `${item.tint}24`,
+                        color: item.tint,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d={item.path} />
+                      </svg>
+                    </span>
+                    <span style={{ fontSize: 11, lineHeight: 1.2, textAlign: "center" }}>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <textarea
             ref={textareaRef}
             rows={1}

@@ -1,12 +1,31 @@
 /** Thin clients for the local agent-core server and the xone_server social backend. */
 
 import { getOpenAppsContext } from "./appContextBridge";
+import { IS_PRO_EDITION } from "./edition";
 
 export const AGENT_BASE = "http://127.0.0.1:8765";
 export const SERVER_BASE =
   localStorage.getItem("xone.serverUrl") ||
   import.meta.env.VITE_SERVER_URL ||
   "https://xmande.com";
+
+const DEVICE_ID_STORAGE_KEY = "xone.deviceId";
+
+/** Persistent per-installation device identifier for multi-device usage telemetry. */
+export function getOrCreateDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    if (existing) return existing;
+    const created =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return "unknown";
+  }
+}
 
 /** fetch() to agent-core with the per-launch access token it requires (see electron/main.ts). */
 let agentLoginToken: string | null = null;
@@ -313,8 +332,8 @@ export interface AgentChatMessage {
   images?: ChatImageAttachment[];
 }
 
-export const DEFAULT_LLM_PROVIDER = "ollama";
-export const DEFAULT_LLM_MODEL = "qwen2.5:3b";
+export const DEFAULT_LLM_PROVIDER = IS_PRO_EDITION ? "xone_pro" : "ollama";
+export const DEFAULT_LLM_MODEL = IS_PRO_EDITION ? "xone-pro-default" : "qwen2.5:3b";
 
 const LLM_PROVIDER_KEY = "xone.llmProvider";
 const LLM_MODEL_KEY = "xone.llmModel";
@@ -326,8 +345,12 @@ export interface LlmConfig {
 }
 
 export function loadLlmConfig(): LlmConfig {
-  const provider = localStorage.getItem(LLM_PROVIDER_KEY) || DEFAULT_LLM_PROVIDER;
-  const savedModel = localStorage.getItem(LLM_MODEL_KEY);
+  let provider = localStorage.getItem(LLM_PROVIDER_KEY) || DEFAULT_LLM_PROVIDER;
+  let savedModel = localStorage.getItem(LLM_MODEL_KEY);
+  if (IS_PRO_EDITION && !["xone_pro", "ollama", "lmstudio", "custom"].includes(provider)) {
+    provider = DEFAULT_LLM_PROVIDER;
+    savedModel = DEFAULT_LLM_MODEL;
+  }
   if (savedModel !== null) {
     return { provider, model: savedModel || null };
   }
@@ -1420,6 +1443,40 @@ export interface WorkstationRunResult {
   stderr: string;
   timed_out?: boolean;
   duration_s: number;
+}
+
+export interface LocalWorkerStatus {
+  active: boolean;
+  name?: string;
+  url?: string;
+  port?: number;
+  token?: string;
+  qr_payload?: string;
+  qr_svg_data_url?: string;
+  jobs_count?: number;
+  hardware?: {
+    hostname?: string;
+    os?: string;
+    arch?: string;
+    cpu_cores?: number;
+    ram_gb?: number | null;
+    gpu?: string;
+  };
+}
+
+export async function getLocalWorkerStatus(): Promise<LocalWorkerStatus> {
+  const res = await agentFetch(`${AGENT_BASE}/workstations/local-worker/status`);
+  return parseJsonOrThrow<LocalWorkerStatus>(res);
+}
+
+export async function startLocalWorker(): Promise<LocalWorkerStatus> {
+  const res = await agentFetch(`${AGENT_BASE}/workstations/local-worker/start`, { method: "POST" });
+  return parseJsonOrThrow<LocalWorkerStatus>(res);
+}
+
+export async function stopLocalWorker(): Promise<LocalWorkerStatus> {
+  const res = await agentFetch(`${AGENT_BASE}/workstations/local-worker/stop`, { method: "POST" });
+  return parseJsonOrThrow<LocalWorkerStatus>(res);
 }
 
 export async function listWorkstations(): Promise<WorkstationInfo[]> {

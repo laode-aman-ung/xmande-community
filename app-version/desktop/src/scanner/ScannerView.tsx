@@ -1,5 +1,5 @@
-import { PDFDocument } from "pdf-lib";
-import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+import { type DragEvent, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import MarkdownText from "../components/MarkdownText";
 import MobilePairingWidget from "../components/MobilePairingWidget";
 import {
@@ -50,6 +50,25 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+}
+
+const iconBtnStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "6px 8px" } as const;
+
+function SvgIcon({ path, size = 16 }: { path: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
 export default function ScannerView() {
   const [status, setStatus] = useState<string | null>(null);
   const [pages, setPages] = useState<ScannedPage[]>([]);
@@ -64,9 +83,17 @@ export default function ScannerView() {
   const [pageSize, setPageSize] = useState<ScanPageSize>("a4");
 
   const [cropMode, setCropMode] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [draftCorners, setDraftCorners] = useState<Corner[]>(DEFAULT_CORNERS);
   const dragIdxRef = useRef<number | null>(null);
   const cropImgRef = useRef<HTMLImageElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Live webcam document scanner state
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [liveCorners, setLiveCorners] = useState<Corner[] | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   async function refreshHwScanners() {
     try {
@@ -85,11 +112,98 @@ export default function ScannerView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function stopCamera() {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+    setLiveCorners(null);
+  }
+
+  async function startCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setCropMode(false);
+      setShowOriginal(false);
+      setStatus("Camera ready. Align document inside the frame and click Capture & Scan.");
+    } catch (err) {
+      setStatus(`Camera unavailable: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  useEffect(() => {
+    if (!cameraOpen || !videoRef.current || !streamRef.current) return;
+    videoRef.current.srcObject = streamRef.current;
+  }, [cameraOpen]);
+
+  useEffect(() => {
+    if (!cameraOpen) return;
+    let cancelled = false;
+    let inFlight = false;
+    const timer = window.setInterval(async () => {
+      if (cancelled || inFlight) return;
+      const v = videoRef.current;
+      if (!v || v.videoWidth === 0 || v.videoHeight === 0) return;
+      inFlight = true;
+      try {
+        const snapW = 480;
+        const snapH = Math.max(1, Math.round((v.videoHeight / v.videoWidth) * snapW));
+        const canvas = document.createElement("canvas");
+        canvas.width = snapW;
+        canvas.height = snapH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(v, 0, 0, snapW, snapH);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+        const detected = await detectScanCorners(dataUrl);
+        if (!cancelled) {
+          setLiveCorners(detected.detected && detected.corners.length === 4 ? detected.corners : null);
+        }
+      } catch {
+        // Ignore transient frame detection errors
+      } finally {
+        inFlight = false;
+      }
+    }, 900);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [cameraOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
+
+  async function captureFromCamera() {
+    const v = videoRef.current;
+    if (!v || v.videoWidth === 0 || v.videoHeight === 0) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+    stopCamera();
+    await ingestRawPage(dataUrl, "Camera Capture");
+  }
+
   const currentPage = pages[selectedIndex] ?? null;
 
   async function ingestRawPage(rawDataUrl: string, sourceLabel: string) {
     setBusy(true);
-    setStatus(`Memproses ${sourceLabel}…`);
+    setStatus(`Processing ${sourceLabel}…`);
     try {
       let corners: Corner[] = DEFAULT_CORNERS;
       let autoDetected = false;
@@ -135,11 +249,24 @@ export default function ScannerView() {
         return updated;
       });
       setCropMode(false);
+      setShowOriginal(false);
       setStatus(
-        `${sourceLabel} siap${autoDetected ? " (crop otomatis diterapkan)" : ""}.`,
+        `${sourceLabel} ready${autoDetected ? " (auto-cropped & enhanced)" : " (enhanced)"}.`,
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function importFiles(files: FileList | File[]) {
+    const imgs = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (imgs.length === 0) {
+      setStatus("Please select image files (JPG, PNG, WebP).");
+      return;
+    }
+    for (const f of imgs) {
+      const dataUrl = await readFileAsDataUrl(f);
+      await ingestRawPage(dataUrl, f.name);
     }
   }
 
@@ -156,7 +283,7 @@ export default function ScannerView() {
     const nextPageSize = patch.pageSize ?? pageSize;
 
     setBusy(true);
-    setStatus("Memperbarui dokumen…");
+    setStatus("Updating document…");
     try {
       const proc = await processScanImage({
         data_url: target.rawDataUrl,
@@ -181,7 +308,25 @@ export default function ScannerView() {
             : p,
         ),
       );
-      setStatus(`Halaman ${idx + 1} diperbarui (${proc.width}×${proc.height} px).`);
+      setStatus(`Page ${idx + 1} updated (${proc.width}×${proc.height} px).`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function autoCropCurrentPage() {
+    if (!currentPage) return;
+    setBusy(true);
+    setStatus("Detecting document edges…");
+    try {
+      const detected = await detectScanCorners(currentPage.rawDataUrl);
+      if (detected.detected && detected.corners.length === 4) {
+        await reprocessPage(selectedIndex, { corners: detected.corners });
+      } else {
+        setStatus("No clear document border detected — use Corner Crop to adjust manually.");
+      }
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));
     } finally {
@@ -238,12 +383,38 @@ export default function ScannerView() {
     });
   }
 
+  async function saveAsImage() {
+    const target = pages[selectedIndex];
+    if (!target) return;
+    setBusy(true);
+    setStatus("Saving JPEG image…");
+    try {
+      let dataUrl = target.processedDataUrl;
+      if (target.dpi !== dpi || target.pageSize !== pageSize) {
+        const proc = await processScanImage({
+          data_url: target.rawDataUrl,
+          corners: target.corners,
+          rotate_deg: target.rotateDeg,
+          filter_mode: target.filterMode,
+          dpi,
+          page_size: pageSize,
+        });
+        dataUrl = proc.data_url;
+      }
+      const saved = await window.xone.saveFile(`scan-${Date.now()}.jpg`, dataUrl);
+      if (saved) setStatus(`Saved image to ${saved}`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveAsPdf() {
     if (pages.length === 0) return;
     setBusy(true);
-    setStatus("Menyusun PDF…");
+    setStatus("Building Searchable PDF (OCR)…");
     try {
-      // Ensure every page reflects the currently selected DPI and Page Size
       const prepared: ScannedPage[] = [];
       for (const p of pages) {
         if (p.dpi !== dpi || p.pageSize !== pageSize) {
@@ -263,21 +434,40 @@ export default function ScannerView() {
       setPages(prepared);
 
       const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
       for (const p of prepared) {
         const dataUrl = p.processedDataUrl;
         const base64 = dataUrl.split(",")[1] ?? "";
         const bytes = base64ToBytes(base64);
         const img = dataUrl.startsWith("data:image/png") ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
         const ptScale = 72 / dpi;
-        const page = doc.addPage([img.width * ptScale, img.height * ptScale]);
-        page.drawImage(img, { x: 0, y: 0, width: img.width * ptScale, height: img.height * ptScale });
+        const pageW = img.width * ptScale;
+        const pageH = img.height * ptScale;
+        const page = doc.addPage([pageW, pageH]);
+        page.drawImage(img, { x: 0, y: 0, width: pageW, height: pageH });
+
+        try {
+          const blob = await (await fetch(dataUrl)).blob();
+          const rawText = (await ocrImage(blob)).replace(/[^\x20-\x7E\xA0-\xFF\n]/g, " ");
+          const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          if (lines.length > 0) {
+            const lineH = Math.max(8, (pageH - 48) / Math.max(lines.length, 1));
+            const fontSize = Math.min(11, Math.max(6, lineH * 0.7));
+            lines.forEach((line, idx) => {
+              const y = Math.max(12, pageH - 24 - (idx + 1) * lineH);
+              page.drawText(line, { x: 24, y, size: fontSize, font, opacity: 0 });
+            });
+          }
+        } catch {
+          // Continue without text layer if offline OCR fails for a page
+        }
       }
       const pdfBytes = await doc.save();
       const saved = await window.xone.saveFile(
         `scan-${Date.now()}.pdf`,
         `data:application/pdf;base64,${bytesToBase64(pdfBytes)}`,
       );
-      if (saved) setStatus(`Saved to ${saved}`);
+      if (saved) setStatus(`Saved Searchable PDF to ${saved}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : String(err));
     } finally {
@@ -296,104 +486,172 @@ export default function ScannerView() {
     setDraftCorners((prev) => prev.map((c, i) => (i === idx ? [Number(nx.toFixed(4)), Number(ny.toFixed(4))] : c)));
   }
 
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    if (e.dataTransfer.files?.length) {
+      void importFiles(e.dataTransfer.files);
+    }
+  }
+
   const scanners = hwScanners ?? [];
 
   return (
-    <div style={{ display: "flex", gap: 16, height: "100%" }}>
-      <div style={{ flex: 1.4, display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", flexShrink: 0 }}>
-          <select
-            value={selectedScanner}
-            onChange={(e) => setSelectedScanner(e.target.value)}
-            style={{ flex: 1, minWidth: 150, maxWidth: 230 }}
-            aria-label="Scanner device"
-          >
-            {hwScanners === null && <option value="">Detecting scanners…</option>}
-            {hwScanners !== null && scanners.length === 0 && <option value="">No WIA scanner detected</option>}
-            {scanners.map((s) => (
-              <option key={s.device_id} value={s.device_id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          <button onClick={() => void refreshHwScanners()} disabled={busy} title="Refresh scanner list" aria-label="Refresh scanners">
-            ↻
-          </button>
-          <button onClick={() => void scanFromHardware()} disabled={busy || scanners.length === 0}>
-            Scan
-          </button>
-          <MobilePairingWidget
-            mode="scan"
-            onReceive={(item) => {
-              void ingestRawPage(item.data_url, item.filename);
-            }}
-          />
-        </div>
-
-        {/* Post-processing toolbar */}
-        <div
-          style={{
-            display: "flex",
-            gap: 6,
-            alignItems: "center",
-            flexWrap: "wrap",
-            flexShrink: 0,
-            padding: "6px 8px",
-            borderRadius: 8,
-            background: "var(--x-l1)",
-            border: "1px solid var(--x-border)",
-          }}
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}>
+      {/* Unified 3-group toolbar: Input | Edit | Output */}
+      <div
+        style={{
+          display: "flex",
+          gap: 6,
+          alignItems: "center",
+          flexWrap: "wrap",
+          flexShrink: 0,
+          padding: "6px 10px",
+          borderRadius: 10,
+          background: "var(--x-l1)",
+          border: "1px solid var(--x-border)",
+        }}
+      >
+        {/* Group 1: Input */}
+        {scanners.length > 0 && (
+          <>
+            <select
+              value={selectedScanner}
+              onChange={(e) => setSelectedScanner(e.target.value)}
+              style={{ maxWidth: 165 }}
+              aria-label="Scanner device"
+            >
+              {scanners.map((s) => (
+                <option key={s.device_id} value={s.device_id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <button onClick={() => void scanFromHardware()} disabled={busy} title="Scan from WIA scanner" aria-label="Scan from WIA scanner" style={iconBtnStyle}>
+              <SvgIcon path="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16" />
+            </button>
+          </>
+        )}
+        <button
+          onClick={() => void refreshHwScanners()}
+          disabled={busy}
+          title={scanners.length > 0 ? "Refresh WIA scanner list" : "No WIA scanner detected — click to refresh"}
+          aria-label="Refresh scanners"
+          style={iconBtnStyle}
         >
+          <SvgIcon path="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+        </button>
+        <button
+          onClick={() => (cameraOpen ? stopCamera() : void startCamera())}
+          disabled={busy}
+          title={cameraOpen ? "Close Camera" : "Camera Scan"}
+          aria-label={cameraOpen ? "Close Camera" : "Camera Scan"}
+          style={iconBtnStyle}
+        >
+          <SvgIcon path={cameraOpen ? "M18 6 6 18M6 6l12 12" : "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"} />
+        </button>
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={busy}
+          title="Import Image(s)"
+          aria-label="Import Image"
+          style={iconBtnStyle}
+        >
+          <SvgIcon path="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          style={{ display: "none" }}
+          onChange={(e) => {
+            if (e.target.files?.length) {
+              void importFiles(e.target.files);
+              e.target.value = "";
+            }
+          }}
+        />
+        <MobilePairingWidget
+          mode="scan"
+          iconOnly
+          onReceive={(item) => {
+            void ingestRawPage(item.data_url, item.filename);
+          }}
+        />
+
+        <span style={{ width: 1, height: 22, background: "var(--x-border)", margin: "0 2px" }} />
+
+        {/* Group 2: Edit */}
           <button
-            disabled={busy || !currentPage}
+            disabled={busy || !currentPage || cropMode || cameraOpen}
+            onClick={() => void autoCropCurrentPage()}
+            title="Auto-Crop & Dewarp"
+            aria-label="Auto-Crop"
+            style={iconBtnStyle}
+          >
+            <SvgIcon path="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5" />
+          </button>
+          <button
+            disabled={busy || !currentPage || cameraOpen}
+            title={cropMode ? "Cancel Crop" : "Corner Crop"}
+            aria-label={cropMode ? "Cancel Crop" : "Corner Crop"}
+            style={iconBtnStyle}
             onClick={() => {
               if (!currentPage) return;
               if (!cropMode) {
                 setDraftCorners(currentPage.corners);
+                setShowOriginal(false);
                 setCropMode(true);
               } else {
                 setCropMode(false);
               }
             }}
           >
-            {cropMode ? "Cancel Crop" : "Corner Crop"}
+            <SvgIcon path={cropMode ? "M18 6 6 18M6 6l12 12" : "M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"} />
           </button>
           {cropMode && currentPage && (
             <>
               <button
                 disabled={busy}
+                title="Apply Crop"
+                aria-label="Apply Crop"
+                style={iconBtnStyle}
                 onClick={() => {
                   setCropMode(false);
                   void reprocessPage(selectedIndex, { corners: draftCorners });
                 }}
               >
-                Terapkan Crop
+                <SvgIcon path="M20 6 9 17l-5-5" />
               </button>
-              <button disabled={busy} onClick={() => setDraftCorners(DEFAULT_CORNERS)}>
-                Reset
+              <button disabled={busy} onClick={() => setDraftCorners(DEFAULT_CORNERS)} title="Reset Corners" aria-label="Reset Corners" style={iconBtnStyle}>
+                <SvgIcon path="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
               </button>
             </>
           )}
           <button
-            disabled={busy || !currentPage || cropMode}
+            disabled={busy || !currentPage || cropMode || cameraOpen}
             onClick={() =>
               currentPage && void reprocessPage(selectedIndex, { rotateDeg: (currentPage.rotateDeg + 270) % 360 })
             }
-            title="Putar kiri 90°"
+            title="Rotate left 90°"
+            aria-label="Rotate left 90°"
+            style={iconBtnStyle}
           >
-            ↺ 90°
+            <SvgIcon path="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
           </button>
           <button
-            disabled={busy || !currentPage || cropMode}
+            disabled={busy || !currentPage || cropMode || cameraOpen}
             onClick={() =>
               currentPage && void reprocessPage(selectedIndex, { rotateDeg: (currentPage.rotateDeg + 90) % 360 })
             }
-            title="Putar kanan 90°"
+            title="Rotate right 90°"
+            aria-label="Rotate right 90°"
+            style={iconBtnStyle}
           >
-            ↻ 90°
+            <SvgIcon path="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />
           </button>
           <select
-            aria-label="Filter dokumen"
+            aria-label="Document filter"
             disabled={busy || cropMode}
             value={currentPage?.filterMode ?? defaultFilter}
             onChange={(e) => {
@@ -407,10 +665,10 @@ export default function ScannerView() {
             <option value="clean_color">Clean Color</option>
             <option value="original">Original</option>
             <option value="grayscale">Grayscale</option>
-            <option value="bw">B&amp;W (Teks Tajam)</option>
+            <option value="bw">B&amp;W (Sharp Text)</option>
           </select>
           <select
-            aria-label="Resolusi DPI"
+            aria-label="DPI resolution"
             disabled={busy || cropMode}
             value={dpi}
             onChange={(e) => {
@@ -421,12 +679,12 @@ export default function ScannerView() {
               }
             }}
           >
-            <option value={150}>150 DPI (Ringan)</option>
-            <option value={200}>200 DPI (Standar)</option>
-            <option value={300}>300 DPI (Tinggi)</option>
+            <option value={150}>150 DPI (Light)</option>
+            <option value={200}>200 DPI (Standard)</option>
+            <option value={300}>300 DPI (High)</option>
           </select>
           <select
-            aria-label="Ukuran halaman"
+            aria-label="Page size"
             disabled={busy || cropMode}
             value={pageSize}
             onChange={(e) => {
@@ -441,22 +699,112 @@ export default function ScannerView() {
             <option value="letter">Letter</option>
             <option value="auto">Auto</option>
           </select>
-        </div>
+          {currentPage && !cropMode && !cameraOpen && (
+            <button
+              onClick={() => setShowOriginal((v) => !v)}
+              title={showOriginal ? "View Scanned" : "View Raw"}
+              aria-label={showOriginal ? "View Scanned" : "View Raw"}
+              style={iconBtnStyle}
+            >
+              <SvgIcon path={showOriginal ? "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" : "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"} />
+            </button>
+          )}
 
+        {/* Group 3: Output */}
+        <span style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
+          <span style={{ width: 1, height: 22, background: "var(--x-border)", margin: "0 2px" }} />
+          <button onClick={extractText} disabled={busy || pages.length === 0} title="Extract text (offline OCR)" aria-label="Extract text (OCR)" style={iconBtnStyle}>
+            <SvgIcon path="M4 7V4h16v3M9 20h6M12 4v16" />
+          </button>
+          <button onClick={saveAsImage} disabled={busy || !currentPage} title="Save selected page as JPEG image" aria-label="Save JPG" style={iconBtnStyle}>
+            <SvgIcon path="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+          </button>
+          <button
+            onClick={saveAsPdf}
+            disabled={busy || pages.length === 0}
+            title="Save Searchable PDF"
+            aria-label="Save PDF"
+            style={{
+              ...iconBtnStyle,
+              background: pages.length > 0 && !busy ? "var(--x-info)" : undefined,
+              color: pages.length > 0 && !busy ? "#fff" : undefined,
+            }}
+          >
+            <SvgIcon path="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M12 18v-6" />
+          </button>
+        </span>
+      </div>
+
+      {/* Main split: Preview (left) + Pages sidebar (right) */}
+      <div style={{ display: "flex", gap: 14, flex: 1, minHeight: 0 }}>
         <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={handleDrop}
           style={{
-            flex: 1,
+            flex: 1.6,
             minHeight: 0,
+            minWidth: 0,
             background: "var(--x-l0)",
             borderRadius: 8,
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             overflow: "auto",
             padding: 12,
+            position: "relative",
           }}
         >
-          {currentPage ? (
+          {cameraOpen ? (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, maxWidth: "100%", maxHeight: "100%" }}>
+              <div style={{ position: "relative", display: "inline-block", maxWidth: "100%", maxHeight: "58vh" }}>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  style={{ maxWidth: "100%", maxHeight: "58vh", borderRadius: 8, display: "block" }}
+                />
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+                >
+                  {liveCorners ? (
+                    <polygon
+                      points={liveCorners.map(([x, y]) => `${x * 100},${y * 100}`).join(" ")}
+                      fill="rgba(46, 204, 113, 0.16)"
+                      stroke="#2ecc71"
+                      strokeWidth="0.7"
+                    />
+                  ) : (
+                    <rect
+                      x="10"
+                      y="8"
+                      width="80"
+                      height="84"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.45)"
+                      strokeWidth="0.5"
+                      strokeDasharray="2 2"
+                    />
+                  )}
+                </svg>
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <button
+                  onClick={() => void captureFromCamera()}
+                  disabled={busy}
+                  style={{ fontWeight: 600 }}
+                >
+                  Capture &amp; Scan
+                </button>
+                <span style={{ fontSize: 12, color: liveCorners ? "var(--x-success)" : "var(--x-text-2)" }}>
+                  {liveCorners ? "Document border detected" : "Align document inside frame"}
+                </span>
+              </div>
+            </div>
+          ) : currentPage ? (
             cropMode ? (
               <div style={{ position: "relative", display: "inline-block", maxWidth: "100%", maxHeight: "100%" }}>
                 <img
@@ -504,34 +852,25 @@ export default function ScannerView() {
               </div>
             ) : (
               <img
-                src={currentPage.processedDataUrl}
+                src={showOriginal ? currentPage.rawDataUrl : currentPage.processedDataUrl}
                 alt={`Page ${selectedIndex + 1}`}
                 style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 4 }}
               />
             )
           ) : (
-            <span style={{ fontSize: 13, color: "var(--x-muted)", textAlign: "center", maxWidth: 340 }}>
+            <span style={{ fontSize: 13, color: "var(--x-muted)", textAlign: "center", maxWidth: 380, lineHeight: 1.5 }}>
               {hwScanners === null
                 ? "Detecting connected WIA scanners…"
                 : scanners.length > 0
-                  ? `Ready to scan from ${scanners.find((s) => s.device_id === selectedScanner)?.name ?? scanners[0].name}.`
-                  : "No WIA scanner detected. Make sure your scanner's WIA driver is installed and online, or scan via Pair HP via QR."}
+                  ? `Ready to scan from ${scanners.find((s) => s.device_id === selectedScanner)?.name ?? scanners[0].name}. You can also use Camera Scan, Import Image, or drop files here.`
+                  : "Use Camera Scan, Import Image (or drag & drop), Pair HP via QR, or connect a WIA scanner to scan documents into Searchable PDF."}
             </span>
           )}
         </div>
-      </div>
 
-      <div style={{ flex: 0.9, minWidth: 220, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <strong>Pages ({pages.length})</strong>
-          <span style={{ display: "flex", gap: 6 }}>
-            <button onClick={extractText} disabled={busy || pages.length === 0} title="Extract text (offline OCR)">
-              Extract text
-            </button>
-            <button onClick={saveAsPdf} disabled={busy || pages.length === 0}>
-              Save as PDF
-            </button>
-          </span>
         </div>
 
         {status && <p style={{ fontSize: 12, color: "var(--x-success)", margin: 0 }}>{status}</p>}
@@ -607,6 +946,7 @@ export default function ScannerView() {
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

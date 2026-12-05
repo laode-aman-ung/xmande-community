@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from . import actuator_log, experience, workstations
+from . import actuator_log, experience, local_worker, workstations
 from .identity import CurrentUser
 
 router = APIRouter(prefix="/workstations", tags=["workstations"])
@@ -51,6 +51,21 @@ def _require_ws(user_id: int, ws_id: str) -> workstations.Workstation:
     if ws is None:
         raise HTTPException(status_code=404, detail=f"Workstation '{ws_id}' not found")
     return ws
+
+
+@router.get("/local-worker/status")
+async def get_local_worker_status(user_id: CurrentUser) -> dict:
+    return local_worker.local_worker.status()
+
+
+@router.post("/local-worker/start")
+async def start_local_worker(user_id: CurrentUser) -> dict:
+    return local_worker.local_worker.start()
+
+
+@router.post("/local-worker/stop")
+async def stop_local_worker(user_id: CurrentUser) -> dict:
+    return local_worker.local_worker.stop()
 
 
 @router.get("")

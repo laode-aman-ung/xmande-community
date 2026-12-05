@@ -57,6 +57,29 @@ def _order_points(pts: np.ndarray) -> np.ndarray:
     return rect
 
 
+def _find_best_quad(binary_map: np.ndarray, img_area: float) -> np.ndarray | None:
+    contours, _ = cv2.findContours(binary_map, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours = sorted(contours, key=cv2.contourArea, reverse=True)[:12]
+    for cnt in contours:
+        hull = cv2.convexHull(cnt)
+        area = cv2.contourArea(hull)
+        if area < img_area * 0.14:
+            break
+        if area > img_area * 0.97:
+            continue
+        peri = cv2.arcLength(hull, True)
+        for eps in (0.02, 0.03, 0.04, 0.06):
+            approx = cv2.approxPolyDP(hull, eps * peri, True)
+            if len(approx) == 4 and cv2.isContourConvex(approx):
+                return approx.reshape(4, 2).astype(np.float32)
+        # Fallback: minimum-area bounding box of the document hull if >4 vertices (e.g. finger/shadow on edge)
+        rect = cv2.minAreaRect(hull)
+        box_area = float(rect[1][0] * rect[1][1])
+        if box_area > 0 and area / box_area >= 0.72:
+            return cv2.boxPoints(rect).astype(np.float32)
+    return None
+
+
 def detect_document_corners(image_bytes: bytes) -> dict:
     """Detect the 4 normalized corners of a document in an image."""
     bgr = _load_bgr_upright(image_bytes)
@@ -70,25 +93,33 @@ def detect_document_corners(image_bytes: bytes) -> dict:
     sh, sw = small.shape[:2]
     img_area = float(sh * sw)
 
-    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    # Suppress inner text with morphological closing before edge detection
+    morph_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9))
+    smooth_doc = cv2.morphologyEx(small, cv2.MORPH_CLOSE, morph_kernel, iterations=2)
+    gray = cv2.cvtColor(smooth_doc, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-    edges = cv2.Canny(blurred, 50, 150)
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
-    closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
 
-    contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    contours = sorted(contours, key=cv2.contourArea, reverse=True)[:10]
+    # Strategy 1: Auto-Otsu Canny edges + morphological bridge
+    otsu_hi, _ = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    low = max(15, int(otsu_hi * 0.4))
+    high = max(60, int(otsu_hi))
+    close_k = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
 
     best_quad: np.ndarray | None = None
-    for cnt in contours:
-        area = cv2.contourArea(cnt)
-        if area < img_area * 0.15:
+    for c_low, c_high in ((low, high), (35, 120), (50, 150)):
+        edges = cv2.Canny(blurred, c_low, c_high)
+        closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, close_k, iterations=2)
+        best_quad = _find_best_quad(closed, img_area)
+        if best_quad is not None:
             break
-        peri = cv2.arcLength(cnt, True)
-        approx = cv2.approxPolyDP(cnt, 0.02 * peri, True)
-        if len(approx) == 4 and cv2.isContourConvex(approx):
-            best_quad = approx.reshape(4, 2).astype(np.float32)
-            break
+
+    # Strategy 2: Bright paper vs darker background in LAB luminance
+    if best_quad is None:
+        lab = cv2.cvtColor(smooth_doc, cv2.COLOR_BGR2LAB)
+        l_ch = cv2.GaussianBlur(lab[:, :, 0], (7, 7), 0)
+        _, bright_mask = cv2.threshold(l_ch, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        bright_mask = cv2.morphologyEx(bright_mask, cv2.MORPH_CLOSE, morph_kernel, iterations=2)
+        best_quad = _find_best_quad(bright_mask, img_area)
 
     if best_quad is None:
         return {"detected": False, "corners": _DEFAULT_CORNERS, "width": w, "height": h}
@@ -135,21 +166,35 @@ def _apply_rotation(bgr: np.ndarray, rotate_deg: int) -> np.ndarray:
 
 
 def _normalize_illumination_bgr(bgr: np.ndarray) -> np.ndarray:
-    """Remove uneven lighting/shadows while preserving ink and stamp colors."""
+    """Remove uneven lighting/shadows, whiten paper background, and sharpen text."""
     h, w = bgr.shape[:2]
-    k = max(31, (min(h, w) // 16) | 1)
-    k = min(k, 151)
-    # Estimate smooth background illumination per channel
-    bg = cv2.GaussianBlur(bgr, (k, k), 0)
-    bg = np.maximum(bg, 1)
-    norm = np.clip((bgr.astype(np.float32) / bg.astype(np.float32)) * 245.0, 0, 255).astype(np.uint8)
-    # Mild contrast stretch on luminance so text is crisp
+    # Estimate background on a downscaled copy so large text/tables never cause halos
+    bg_scale = min(1.0, 512.0 / max(h, w, 1))
+    sw = max(16, int(round(w * bg_scale)))
+    sh = max(16, int(round(h * bg_scale)))
+    small = cv2.resize(bgr, (sw, sh), interpolation=cv2.INTER_AREA)
+    dilated = cv2.dilate(small, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    bg_small = cv2.medianBlur(dilated, 21)
+    bg = cv2.resize(bg_small, (w, h), interpolation=cv2.INTER_LINEAR)
+    bg = np.maximum(bg, 16)
+
+    # Divide by estimated illumination and lift paper whites cleanly
+    norm = np.clip((bgr.astype(np.float32) / bg.astype(np.float32)) * 255.0, 0, 255).astype(np.uint8)
+
+    # Mild contrast boost on luminance + gentle unsharp mask for crisp text
     lab = cv2.cvtColor(norm, cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
     l_ch = clahe.apply(l_ch)
+    # Snap near-white background (>235) cleanly to white
+    l_float = l_ch.astype(np.float32)
+    l_float = np.clip((l_float - 8.0) * (255.0 / 232.0), 0.0, 255.0)
+    l_ch = l_float.astype(np.uint8)
     merged = cv2.merge((l_ch, a_ch, b_ch))
-    return cv2.cvtColor(merged, cv2.COLOR_LAB2BGR)
+    enhanced = cv2.cvtColor(merged, cv2.COLOR_LAB2BGR)
+
+    blurred = cv2.GaussianBlur(enhanced, (0, 0), 1.2)
+    return cv2.addWeighted(enhanced, 1.35, blurred, -0.35, 0)
 
 
 def _apply_filter(bgr: np.ndarray, filter_mode: str) -> np.ndarray:
@@ -170,8 +215,8 @@ def _apply_filter(bgr: np.ndarray, filter_mode: str) -> np.ndarray:
         255,
         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
         cv2.THRESH_BINARY,
-        25,
-        11,
+        31,
+        13,
     )
     return cv2.cvtColor(bw, cv2.COLOR_GRAY2BGR)
 
