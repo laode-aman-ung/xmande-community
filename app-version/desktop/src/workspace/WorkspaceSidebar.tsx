@@ -62,11 +62,11 @@ interface Props {
   onOpenFile: (path: string) => void;
   threadsVersion: number;
   username: string;
+  displayName?: string;
   phoneNumber?: string;
   onOpenSettings: () => void;
   /** Opens the app where a connector is managed (Connectors popup). */
   onOpenApp: (app: ConnectorApp) => void;
-  onSwitchUser: () => void;
   onLogout: () => void;
   width?: number;
 }
@@ -154,10 +154,10 @@ export default function WorkspaceSidebar({
   onOpenFile,
   threadsVersion,
   username,
+  displayName,
   phoneNumber,
   onOpenSettings,
   onOpenApp,
-  onSwitchUser,
   onLogout,
   width = 260,
 }: Props) {
@@ -733,9 +733,9 @@ export default function WorkspaceSidebar({
       </div>
       <UserMenu
         username={username}
+        displayName={displayName}
         phoneNumber={phoneNumber}
         onOpenSettings={onOpenSettings}
-        onSwitchUser={onSwitchUser}
         onLogout={onLogout}
       />
     </aside>

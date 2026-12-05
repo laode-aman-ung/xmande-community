@@ -1,6 +1,8 @@
 export interface XoneBridge {
   /** Secret agent-core requires on every request (X-XMANDE-Token header). */
   agentToken: string;
+  /** Local TCP port agent-core is listening on (defaults to 8765, auto-picks a free port if busy). */
+  agentPort?: number;
   /** Host OS platform from Electron (e.g. "win32", "darwin", "linux"). */
   platform?: string;
   selectDirectory(): Promise<string | null>;

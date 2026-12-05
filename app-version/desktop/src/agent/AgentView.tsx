@@ -81,7 +81,6 @@ const VALID_APPS = new Set<AppTab>([
   "pdf",
   "image",
   "camera",
-  "qrscanner",
   "calendar",
   "recorder",
   "scanner",
@@ -89,14 +88,13 @@ const VALID_APPS = new Set<AppTab>([
   "telegram",
   "tasks",
   "email",
-  "spreadsheet",
   "workstations",
   "smarthome",
   "whiteboard",
   "settings",
 ]);
 
-const VALID_FILE_VIEWERS = new Set<FileViewerApp>(["pdf", "image", "notepad", "markdown", "spreadsheet"]);
+const VALID_FILE_VIEWERS = new Set<FileViewerApp>(["pdf", "image", "notepad", "markdown"]);
 
 interface DocumentWidget {
   kind: "document";

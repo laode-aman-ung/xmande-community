@@ -195,7 +195,7 @@ export default function NotepadView({
   const [charCount, setCharCount] = useState(0);
   const [wordWrap, setWordWrap] = useState(false);
   const [editorTheme, setEditorTheme] = useState<"dark" | "light">(() =>
-    localStorage.getItem(NOTEPAD_THEME_KEY) === "light" ? "light" : "dark",
+    localStorage.getItem(NOTEPAD_THEME_KEY) === "dark" ? "dark" : "light",
   );
   const [fullView, setFullView] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -209,7 +209,7 @@ export default function NotepadView({
 <meta charset="utf-8" />
 <title>${title}</title>
 <style>
-  body { margin: 0; padding: 32px 44px; background: #14161c; color: #eaeef5; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  body { margin: 0; padding: 32px 44px; background: ${editorTheme === "dark" ? "#14161c" : "#ffffff"}; color: ${editorTheme === "dark" ? "#eaeef5" : "#1f2328"}; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 </style>
 </head>
 <body><div id="xone-notepad-body">${renderNotepadHtml(text)}</div>

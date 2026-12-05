@@ -6,7 +6,8 @@ import BrowserView from "./browser/BrowserView";
 import CalendarView from "./calendar/CalendarView";
 import CameraView from "./camera/CameraView";
 import ImageView from "./image/ImageView";
-import { type AuthSession, type PluginInfo, SERVER_BASE, createTask, listPlugins, pluginUiUrl, setAgentLoginToken } from "./lib/api";
+import { type AuthSession, type PluginInfo, SERVER_BASE, createTask, getUserProfile, listPlugins, pluginUiUrl, setAgentLoginToken } from "./lib/api";
+import { getAccount } from "./lib/accountApi";
 import { setOpenAppTabsSnapshot } from "./lib/appContextBridge";
 import { createNote } from "./lib/notesApi";
 import { tickClock } from "./lib/clock";
@@ -26,7 +27,6 @@ import {
 import MarkdownView from "./markdown/MarkdownView";
 import NotepadView from "./notepad/NotepadView";
 import PDFView from "./pdf/PDFView";
-import QRScannerView from "./qrscanner/QRScannerView";
 import RecorderView from "./recorder/RecorderView";
 import ScannerView from "./scanner/ScannerView";
 import SettingsView from "./settings/SettingsView";
@@ -34,7 +34,6 @@ import SmartHomeView from "./smarthome/SmartHomeView";
 import BriefingCard from "./briefing/BriefingCard";
 import EmailView from "./email/EmailView";
 import { tickTaskReminders } from "./lib/taskReminders";
-import SpreadsheetView from "./spreadsheet/SpreadsheetView";
 import TasksView from "./tasks/TasksView";
 import TelegramView from "./telegram/TelegramView";
 import WhatsAppView from "./whatsapp/WhatsAppView";
@@ -57,7 +56,6 @@ export type AppTab =
   | "browser"
   | "markdown"
   | "camera"
-  | "qrscanner"
   | "pdf"
   | "image"
   | "calendar"
@@ -68,14 +66,13 @@ export type AppTab =
   | "whatsapp"
   | "tasks"
   | "email"
-  | "spreadsheet"
   | "workstations"
   | "smarthome"
   | "whiteboard"
   | "plugin"
   | "settings";
 
-export type FileViewerApp = "pdf" | "image" | "notepad" | "markdown" | "spreadsheet";
+export type FileViewerApp = "pdf" | "image" | "notepad" | "markdown";
 
 type Tab = AppTab;
 
@@ -135,13 +132,11 @@ const DOCK: AppEntry[] = [
   { tab: "notepad", label: "Notepad", icon: "\u{1F4C4}", description: "Text and code editor" },
   { tab: "markdown", label: "Markdown", icon: "\u{1F4DD}", description: "Write and preview Markdown documents" },
   { tab: "pdf", label: "PDF", icon: "\u{1F4D1}", description: "Read and annotate PDF documents" },
-  { tab: "spreadsheet", label: "Spreadsheet", icon: "\u{1F4CA}", description: "Tables and formulas; opens Excel and CSV" },
   { tab: "whiteboard", label: "Whiteboard", icon: "\u{1F3A8}", description: "Interactive whiteboard with multi-screen Share" },
   { tab: "scanner", label: "PDF Scanner", icon: "\u{1F9FE}", description: "Scan documents into PDFs" },
   // Photos & capture
   { tab: "image", label: "Image", icon: "\u{1F5BC}", description: "View and edit images" },
   { tab: "camera", label: "Camera", icon: "\u{1F4F7}", description: "Take photos and record videos" },
-  { tab: "qrscanner", label: "QR Scanner", icon: "\u{1F4F1}", description: "Scan QR codes with your camera" },
   // Audio
   { tab: "recorder", label: "Voice Recorder", icon: "\u{1F3A4}", description: "Record voice memos" },
   // Tools & utilities
@@ -227,6 +222,29 @@ export default function App() {
       body: JSON.stringify({ event_name: "app_open" }),
     }).catch(() => {});
   }, [session?.token]);
+  const [displayName, setDisplayName] = useState<string>("");
+  useEffect(() => {
+    let cancelled = false;
+    setDisplayName("");
+    if (!session?.token) return;
+    void (async () => {
+      const [accRes, profRes] = await Promise.allSettled([
+        getAccount(session.token),
+        getUserProfile(),
+      ]);
+      if (cancelled) return;
+      const accName = accRes.status === "fulfilled" ? accRes.value.display_name?.trim() || "" : "";
+      const profName = profRes.status === "fulfilled" ? profRes.value.display_name?.trim() || "" : "";
+      const chosen =
+        (accName && accName !== session.username ? accName : "") ||
+        profName ||
+        accName;
+      if (chosen) setDisplayName(chosen);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.token, session?.userId]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [openTabs, setOpenTabs] = useState<OpenAppInstance[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
@@ -436,7 +454,7 @@ export default function App() {
       const detail = (ev as CustomEvent<{ displayName?: string }>).detail;
       const nextName = detail?.displayName?.trim();
       if (!nextName) return;
-      setSession((prev) => (prev && prev.username !== nextName ? { ...prev, username: nextName } : prev));
+      setDisplayName(nextName);
     };
     window.addEventListener("xone-profile-updated", onProfileUpdated);
     return () => window.removeEventListener("xone-profile-updated", onProfileUpdated);
@@ -724,8 +742,8 @@ export default function App() {
     const ext = path.split(".").pop()?.toLowerCase() ?? "";
     if (ext === "pdf" || ext === "docx" || ext === "pptx") {
       openAppTab("pdf", { filePath: path });
-    } else if (ext === "xlsx" || ext === "xlsm" || ext === "csv" || ext === "tsv") {
-      openAppTab("spreadsheet", { filePath: path });
+    } else if (ext === "xlsx" || ext === "xlsm") {
+      void window.xone.openPath(path);
     } else if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"].includes(ext)) {
       openAppTab("image", { filePath: path });
     } else if (ext === "md" || ext === "markdown") {
@@ -824,10 +842,10 @@ export default function App() {
           onOpenFile={openFile}
           threadsVersion={threadsVersion}
           username={session.username}
+          displayName={displayName}
           phoneNumber={session.phoneNumber}
           onOpenSettings={() => openAppTab("settings")}
           onOpenApp={(app) => openAppTab(app)}
-          onSwitchUser={() => setAuthGateOpen(true)}
           onLogout={() => setSession(null)}
         />
         </div>
@@ -1107,7 +1125,6 @@ export default function App() {
                         />
                       )}
                       {inst.app === "camera" && <CameraView />}
-                      {inst.app === "qrscanner" && <QRScannerView />}
                       {inst.app === "calendar" && <CalendarView />}
                       {inst.app === "recorder" && <RecorderView />}
                       {inst.app === "scanner" && <ScannerView />}
@@ -1127,13 +1144,6 @@ export default function App() {
                       {inst.app === "whatsapp" && <WhatsAppView userId={session.userId} />}
                       {inst.app === "tasks" && <TasksView userId={session.userId} />}
                       {inst.app === "email" && <EmailView userId={session.userId} />}
-                      {inst.app === "spreadsheet" && (
-                        <SpreadsheetView
-                          tabId={inst.id}
-                          initialPath={inst.filePath ?? null}
-                          onFilePathChange={(p) => updateAppTab(inst.id, { filePath: p })}
-                        />
-                      )}
                       {inst.app === "settings" && <SettingsView />}
                       {inst.app === "plugin" && (() => {
                         const plugin = plugins.find((p) => p.id === inst.pluginId);

@@ -1,6 +1,7 @@
 import jsQR from "jsqr";
 import { useEffect, useRef, useState } from "react";
-import MobilePairingWidget from "../components/MobilePairingWidget";
+import { ActuatorBoltIcon, usePhoneCompanionInbox } from "../components/MobilePairingWidget";
+import { triggerMobileCapture } from "../lib/api";
 
 interface ScanResult {
   id: string;
@@ -21,10 +22,13 @@ export default function QRScannerView() {
 
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
+  const [sourceMode, setSourceMode] = useState<"camera" | "phone">("camera");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [current, setCurrent] = useState<string | null>(null);
   const [history, setHistory] = useState<ScanResult[]>([]);
+
+  const phone = usePhoneCompanionInbox("qr", (item) => decodeMobileQr(item.data_url));
 
   function stopCamera() {
     if (rafRef.current) {
@@ -124,30 +128,80 @@ export default function QRScannerView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%", maxWidth: 700 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", flexShrink: 0 }}>
-        <select
-          value={deviceId}
-          onChange={(e) => {
-            const id = e.target.value;
-            setDeviceId(id);
-            if (streaming) {
-              void startCamera(id || undefined);
-            }
-          }}
-          aria-label="Select camera device"
-        >
-          <option value="">Device Camera (Default)</option>
-          {devices.map((d, i) => (
-            <option key={d.deviceId || i} value={d.deviceId}>
-              {d.label || `Camera ${i + 1}`}
-            </option>
-          ))}
-        </select>
-        {streaming ? (
-          <button onClick={stopCamera}>Stop Camera</button>
-        ) : (
-          <button onClick={() => void startCamera(deviceId || undefined)}>Start Camera</button>
-        )}
-        <MobilePairingWidget mode="qr" onReceive={(item) => decodeMobileQr(item.data_url)} />
+        {(() => {
+          const phoneLabel = phone.deviceName || "Phone";
+          const camOptions = devices.map((d, i) => ({
+            value: `cam:${d.deviceId}`,
+            label: d.label || `Camera ${i + 1}`,
+          }));
+          const allOptions = [
+            ...camOptions,
+            ...(phone.connected ? [{ value: "phone", label: phoneLabel }] : []),
+          ];
+          const currentVal =
+            sourceMode === "phone" && phone.connected
+              ? "phone"
+              : camOptions.some((o) => o.value === `cam:${deviceId}`)
+                ? `cam:${deviceId}`
+                : (allOptions[0]?.value ?? "");
+          return (
+            <>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <ActuatorBoltIcon size={14} />
+                <select
+                  value={currentVal}
+                  disabled={allOptions.length === 0}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "phone") {
+                      stopCamera();
+                      setSourceMode("phone");
+                    } else if (val.startsWith("cam:")) {
+                      const id = val.slice(4);
+                      setSourceMode("camera");
+                      setDeviceId(id);
+                      if (streaming) {
+                        void startCamera(id || undefined);
+                      }
+                    }
+                  }}
+                  aria-label="Select camera or phone actuator"
+                >
+                  {allOptions.length === 0 ? (
+                    <option value="">No device connected</option>
+                  ) : (
+                    allOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </span>
+              {currentVal === "phone" ? (
+                <button
+                  onClick={() => {
+                    setError(null);
+                    void triggerMobileCapture("qr").catch((err) =>
+                      setError(err instanceof Error ? err.message : String(err)),
+                    );
+                  }}
+                >
+                  Start QR Scan
+                </button>
+              ) : streaming ? (
+                <button onClick={stopCamera}>Stop Camera</button>
+              ) : (
+                <button
+                  disabled={devices.length === 0}
+                  onClick={() => void startCamera((currentVal.startsWith("cam:") ? currentVal.slice(4) : deviceId) || undefined)}
+                >
+                  Start Camera
+                </button>
+              )}
+            </>
+          );
+        })()}
       </div>
       {error && <p style={{ color: "var(--x-danger)", flexShrink: 0 }}>{error}</p>}
 

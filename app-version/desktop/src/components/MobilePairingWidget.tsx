@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { androidPhones } from "../lib/androidApi";
 import {
   type MobileInboxItem,
   type MobilePairingInfo,
@@ -15,6 +16,76 @@ interface Props {
   mode: MobilePairingMode;
   onReceive: (item: MobileInboxItem) => void;
   iconOnly?: boolean;
+}
+
+export function ActuatorBoltIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+    </svg>
+  );
+}
+
+export function usePhoneCompanionInbox(
+  mode: MobilePairingMode,
+  onReceive: (item: MobileInboxItem) => void,
+): { active: boolean; connected: boolean; receivedCount: number; deviceName: string | null } {
+  const [active, setActive] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [receivedCount, setReceivedCount] = useState(0);
+  const [deviceName, setDeviceName] = useState<string | null>(null);
+  const seenRef = useRef<Set<string>>(new Set());
+  const onReceiveRef = useRef(onReceive);
+  onReceiveRef.current = onReceive;
+
+  useEffect(() => {
+    let cancelled = false;
+    async function poll() {
+      try {
+        const [stRes, phonesRes] = await Promise.allSettled([
+          getMobilePairingStatus(),
+          androidPhones(),
+        ]);
+        if (cancelled) return;
+        const st = stRes.status === "fulfilled" ? stRes.value : { active: false, connected: false, device_name: "" };
+        const ready =
+          phonesRes.status === "fulfilled"
+            ? (phonesRes.value?.phones ?? []).find((p) => p.state === "device")
+            : undefined;
+        setActive(Boolean(st.active));
+        setConnected(Boolean((st.active && st.connected) || ready));
+        if (ready) {
+          setDeviceName((ready.model || ready.serial).replace(/_/g, " "));
+        } else if (st.active && st.device_name) {
+          setDeviceName(st.device_name);
+        } else if (!st.active) {
+          setDeviceName(null);
+        }
+        if (!st.active) {
+          return;
+        }
+        const items = await listMobileInbox(mode);
+        if (cancelled) return;
+        for (const item of items) {
+          if (seenRef.current.has(item.id)) continue;
+          seenRef.current.add(item.id);
+          setReceivedCount((c) => c + 1);
+          onReceiveRef.current(item);
+          void deleteMobileInboxItem(item.id).catch(() => {});
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    }
+    void poll();
+    const timer = window.setInterval(() => void poll(), active ? 1000 : 2500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [mode, active]);
+
+  return { active, connected, receivedCount, deviceName };
 }
 
 export default function MobilePairingWidget({ mode, onReceive, iconOnly = false }: Props) {
@@ -35,17 +106,14 @@ export default function MobilePairingWidget({ mode, onReceive, iconOnly = false 
     setSessionActive(false);
     setConnected(false);
     setPairing(null);
+    setUsbStatus(null);
+    setError(null);
     void stopMobilePairing().catch(() => {});
   }, []);
 
   const closePopupOnly = useCallback(() => {
     setOpen(false);
-    if (!connected) {
-      setSessionActive(false);
-      setPairing(null);
-      void stopMobilePairing().catch(() => {});
-    }
-  }, [connected]);
+  }, []);
 
   async function toggle() {
     if (open) {
@@ -109,13 +177,20 @@ export default function MobilePairingWidget({ mode, onReceive, iconOnly = false 
     let cancelled = false;
     const timer = window.setInterval(async () => {
       try {
-        if (open) {
-          const st = await getMobilePairingStatus();
-          if (cancelled) return;
-          if (st.connected) {
-            setConnected(true);
-            setOpen(false);
-          }
+        const st = await getMobilePairingStatus();
+        if (cancelled) return;
+        if (!st.active) {
+          setSessionActive(false);
+          setConnected(false);
+          setPairing(null);
+          setUsbStatus(null);
+          return;
+        }
+        if (st.connected) {
+          setConnected((prev) => {
+            if (!prev) setOpen(false);
+            return true;
+          });
         }
         const items = await listMobileInbox(mode);
         if (cancelled) return;
@@ -198,6 +273,7 @@ export default function MobilePairingWidget({ mode, onReceive, iconOnly = false 
               setUsbStatus(null);
               try {
                 const res = await pairAdbMobile(mode);
+                setSessionActive(true);
                 setPairing({
                   active: res.active,
                   url: res.usb_url,

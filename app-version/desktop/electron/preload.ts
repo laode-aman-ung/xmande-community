@@ -12,9 +12,14 @@ const agentToken =
   process.argv.find((arg) => arg.startsWith("--xone-agent-token="))?.slice("--xone-agent-token=".length) ||
   (ipcRenderer.sendSync("get-agent-token") as string) ||
   "";
+const agentPortRaw =
+  process.argv.find((arg) => arg.startsWith("--xone-agent-port="))?.slice("--xone-agent-port=".length) ||
+  String(ipcRenderer.sendSync("get-agent-port") ?? "8765");
+const agentPort = Number.parseInt(agentPortRaw, 10) || 8765;
 
 contextBridge.exposeInMainWorld("xone", {
   agentToken,
+  agentPort,
   platform: process.platform,
   selectDirectory: (): Promise<string | null> => ipcRenderer.invoke("select-directory"),
   selectFile: (): Promise<string | null> => ipcRenderer.invoke("select-file"),

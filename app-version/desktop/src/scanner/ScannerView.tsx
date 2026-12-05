@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { type DragEvent, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import MarkdownText from "../components/MarkdownText";
-import MobilePairingWidget from "../components/MobilePairingWidget";
+import { ActuatorBoltIcon, usePhoneCompanionInbox } from "../components/MobilePairingWidget";
 import {
   type DeviceScannerInfo,
   type ScanFilterMode,
@@ -11,6 +11,7 @@ import {
   ocrImage,
   processScanImage,
   scanFromDevice,
+  triggerMobileCapture,
 } from "../lib/api";
 
 type Corner = [number, number];
@@ -70,7 +71,7 @@ function SvgIcon({ path, size = 16 }: { path: string; size?: number }) {
 }
 
 export default function ScannerView() {
-  const [status, setStatus] = useState<string | null>(null);
+  const [, setStatus] = useState<string | null>(null);
   const [pages, setPages] = useState<ScannedPage[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -84,6 +85,14 @@ export default function ScannerView() {
 
   const [cropMode, setCropMode] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
+  const [captureSource, setCaptureSource] = useState<string>("");
+  const [webcams, setWebcams] = useState<MediaDeviceInfo[]>([]);
+  const [pageMenu, setPageMenu] = useState<{ x: number; y: number; index: number } | null>(null);
+
+  const phone = usePhoneCompanionInbox("scan", (item) => {
+    const isMlKit = item.filename.includes("_mlkit_");
+    void ingestRawPage(item.data_url, item.filename, { alreadyEnhanced: isMlKit });
+  });
   const [draftCorners, setDraftCorners] = useState<Corner[]>(DEFAULT_CORNERS);
   const dragIdxRef = useRef<number | null>(null);
   const cropImgRef = useRef<HTMLImageElement | null>(null);
@@ -109,6 +118,20 @@ export default function ScannerView() {
 
   useEffect(() => {
     void refreshHwScanners();
+    const refreshWebcams = async () => {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      try {
+        const all = await navigator.mediaDevices.enumerateDevices();
+        setWebcams(all.filter((d) => d.kind === "videoinput"));
+      } catch {
+        setWebcams([]);
+      }
+    };
+    void refreshWebcams();
+    navigator.mediaDevices?.addEventListener?.("devicechange", refreshWebcams);
+    return () => {
+      navigator.mediaDevices?.removeEventListener?.("devicechange", refreshWebcams);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -121,10 +144,13 @@ export default function ScannerView() {
     setLiveCorners(null);
   }
 
-  async function startCamera() {
+  async function startCamera(targetDeviceId?: string) {
     try {
+      stopCamera();
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: targetDeviceId
+          ? { deviceId: { exact: targetDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          : { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -132,6 +158,10 @@ export default function ScannerView() {
       setCropMode(false);
       setShowOriginal(false);
       setStatus("Camera ready. Align document inside the frame and click Capture & Scan.");
+      if (navigator.mediaDevices?.enumerateDevices) {
+        const all = await navigator.mediaDevices.enumerateDevices();
+        setWebcams(all.filter((d) => d.kind === "videoinput"));
+      }
     } catch (err) {
       setStatus(`Camera unavailable: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -141,6 +171,23 @@ export default function ScannerView() {
     if (!cameraOpen || !videoRef.current || !streamRef.current) return;
     videoRef.current.srcObject = streamRef.current;
   }, [cameraOpen]);
+
+  useEffect(() => {
+    if (pages.length <= 1) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
+      e.preventDefault();
+      setSelectedIndex((prev) =>
+        e.key === "ArrowUp" ? Math.max(0, prev - 1) : Math.min(pages.length - 1, prev + 1),
+      );
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pages.length]);
 
   useEffect(() => {
     if (!cameraOpen) return;
@@ -201,35 +248,45 @@ export default function ScannerView() {
 
   const currentPage = pages[selectedIndex] ?? null;
 
-  async function ingestRawPage(rawDataUrl: string, sourceLabel: string) {
+  async function ingestRawPage(
+    rawDataUrl: string,
+    sourceLabel: string,
+    options?: { alreadyEnhanced?: boolean },
+  ) {
+    const alreadyEnhanced = Boolean(options?.alreadyEnhanced);
     setBusy(true);
     setStatus(`Processing ${sourceLabel}…`);
     try {
       let corners: Corner[] = DEFAULT_CORNERS;
-      let autoDetected = false;
-      try {
-        const detected = await detectScanCorners(rawDataUrl);
-        if (detected.corners.length === 4) {
-          corners = detected.corners;
-          autoDetected = detected.detected;
+      let autoDetected = alreadyEnhanced;
+      if (!alreadyEnhanced) {
+        try {
+          const detected = await detectScanCorners(rawDataUrl);
+          if (detected.corners.length === 4) {
+            corners = detected.corners;
+            autoDetected = detected.detected;
+          }
+        } catch {
+          // Fallback to full frame if detection fails
         }
-      } catch {
-        // Fallback to full frame if detection fails
       }
 
       let processedDataUrl = rawDataUrl;
-      try {
-        const proc = await processScanImage({
-          data_url: rawDataUrl,
-          corners,
-          rotate_deg: 0,
-          filter_mode: defaultFilter,
-          dpi,
-          page_size: pageSize,
-        });
-        processedDataUrl = proc.data_url;
-      } catch {
-        // Fallback to raw if processing fails
+      const appliedFilter: ScanFilterMode = alreadyEnhanced ? "original" : defaultFilter;
+      if (!alreadyEnhanced) {
+        try {
+          const proc = await processScanImage({
+            data_url: rawDataUrl,
+            corners,
+            rotate_deg: 0,
+            filter_mode: appliedFilter,
+            dpi,
+            page_size: pageSize,
+          });
+          processedDataUrl = proc.data_url;
+        } catch {
+          // Fallback to raw if processing fails
+        }
       }
 
       const nextPage: ScannedPage = {
@@ -238,7 +295,7 @@ export default function ScannerView() {
         processedDataUrl,
         corners,
         rotateDeg: 0,
-        filterMode: defaultFilter,
+        filterMode: appliedFilter,
         dpi,
         pageSize,
         autoDetected,
@@ -251,7 +308,9 @@ export default function ScannerView() {
       setCropMode(false);
       setShowOriginal(false);
       setStatus(
-        `${sourceLabel} ready${autoDetected ? " (auto-cropped & enhanced)" : " (enhanced)"}.`,
+        alreadyEnhanced
+          ? `${sourceLabel} ready (Google ML Kit).`
+          : `${sourceLabel} ready${autoDetected ? " (auto-cropped & enhanced)" : " (enhanced)"}.`,
       );
     } finally {
       setBusy(false);
@@ -383,6 +442,20 @@ export default function ScannerView() {
     });
   }
 
+  useEffect(() => {
+    if (!pageMenu) return;
+    const close = () => setPageMenu(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPageMenu(null);
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [pageMenu]);
+
   async function saveAsImage() {
     const target = pages[selectedIndex];
     if (!target) return;
@@ -512,42 +585,95 @@ export default function ScannerView() {
         }}
       >
         {/* Group 1: Input */}
-        {scanners.length > 0 && (
-          <>
-            <select
-              value={selectedScanner}
-              onChange={(e) => setSelectedScanner(e.target.value)}
-              style={{ maxWidth: 165 }}
-              aria-label="Scanner device"
-            >
-              {scanners.map((s) => (
-                <option key={s.device_id} value={s.device_id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <button onClick={() => void scanFromHardware()} disabled={busy} title="Scan from WIA scanner" aria-label="Scan from WIA scanner" style={iconBtnStyle}>
-              <SvgIcon path="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16" />
-            </button>
-          </>
-        )}
+        {(() => {
+          const phoneLabel = phone.deviceName || "Phone";
+          const availableOptions: Array<{ value: string; label: string }> = [
+            ...webcams.map((w, i) => ({
+              value: `cam:${w.deviceId}`,
+              label: w.label || `Camera ${i + 1}`,
+            })),
+            ...scanners.map((s) => ({ value: `wia:${s.device_id}`, label: s.name })),
+            ...(phone.connected ? [{ value: "phone", label: phoneLabel }] : []),
+          ];
+          const resolvedSource = availableOptions.some((o) => o.value === captureSource)
+            ? captureSource
+            : (availableOptions[0]?.value ?? "");
+          return (
+            <>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <ActuatorBoltIcon size={14} />
+                <select
+                  value={resolvedSource}
+                  disabled={availableOptions.length === 0}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCaptureSource(val);
+                    if (val.startsWith("wia:")) {
+                      if (cameraOpen) stopCamera();
+                      setSelectedScanner(val.slice(4));
+                    } else if (val === "phone") {
+                      if (cameraOpen) stopCamera();
+                      setStatus(`${phoneLabel} selected — scan from your device (ML Kit / Companion) to add pages.`);
+                    } else if (val.startsWith("cam:") && cameraOpen) {
+                      void startCamera(val.slice(4) || undefined);
+                    }
+                  }}
+                  style={{ maxWidth: 185 }}
+                  aria-label="Select capture actuator or device"
+                  title="Choose connected scanner, camera, or phone"
+                >
+                  {availableOptions.length === 0 ? (
+                    <option value="">No device connected</option>
+                  ) : (
+                    availableOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </span>
+              {resolvedSource.startsWith("wia:") ? (
+                <button onClick={() => void scanFromHardware()} disabled={busy} title="Scan from selected WIA scanner" aria-label="Scan from WIA scanner" style={iconBtnStyle}>
+                  <SvgIcon path="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16" />
+                </button>
+              ) : resolvedSource === "phone" ? (
+                <button
+                  onClick={() => {
+                    setStatus("Start Scan sent to phone — capture your document on the phone.");
+                    void triggerMobileCapture("scan").catch((err) =>
+                      setStatus(err instanceof Error ? err.message : String(err)),
+                    );
+                  }}
+                  disabled={busy}
+                  title="Start Scan on Phone"
+                  aria-label="Start Scan on Phone"
+                  style={iconBtnStyle}
+                >
+                  <SvgIcon path="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16" />
+                </button>
+              ) : resolvedSource.startsWith("cam:") ? (
+                <button
+                  onClick={() => (cameraOpen ? stopCamera() : void startCamera(resolvedSource.slice(4) || undefined))}
+                  disabled={busy}
+                  title={cameraOpen ? "Close Camera" : "Start Scan (Camera)"}
+                  aria-label={cameraOpen ? "Close Camera" : "Start Scan"}
+                  style={iconBtnStyle}
+                >
+                  <SvgIcon path={cameraOpen ? "M18 6 6 18M6 6l12 12" : "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M4 12h16"} />
+                </button>
+              ) : null}
+            </>
+          );
+        })()}
         <button
           onClick={() => void refreshHwScanners()}
           disabled={busy}
-          title={scanners.length > 0 ? "Refresh WIA scanner list" : "No WIA scanner detected — click to refresh"}
+          title={scanners.length > 0 ? "Refresh WIA scanner list" : "Refresh connected scanner devices"}
           aria-label="Refresh scanners"
           style={iconBtnStyle}
         >
           <SvgIcon path="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
-        </button>
-        <button
-          onClick={() => (cameraOpen ? stopCamera() : void startCamera())}
-          disabled={busy}
-          title={cameraOpen ? "Close Camera" : "Camera Scan"}
-          aria-label={cameraOpen ? "Close Camera" : "Camera Scan"}
-          style={iconBtnStyle}
-        >
-          <SvgIcon path={cameraOpen ? "M18 6 6 18M6 6l12 12" : "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"} />
         </button>
         <button
           onClick={() => fileInputRef.current?.click()}
@@ -569,13 +695,6 @@ export default function ScannerView() {
               void importFiles(e.target.files);
               e.target.value = "";
             }
-          }}
-        />
-        <MobilePairingWidget
-          mode="scan"
-          iconOnly
-          onReceive={(item) => {
-            void ingestRawPage(item.data_url, item.filename);
           }}
         />
 
@@ -650,6 +769,30 @@ export default function ScannerView() {
           >
             <SvgIcon path="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />
           </button>
+
+          {/* Group 3: Output */}
+          <span style={{ width: 1, height: 22, background: "var(--x-border)", margin: "0 2px" }} />
+          <button onClick={extractText} disabled={busy || pages.length === 0} title="Extract text (offline OCR)" aria-label="Extract text (OCR)" style={iconBtnStyle}>
+            <SvgIcon path="M4 7V4h16v3M9 20h6M12 4v16" />
+          </button>
+          <button onClick={saveAsImage} disabled={busy || !currentPage} title="Save selected page as JPEG image" aria-label="Save JPG" style={iconBtnStyle}>
+            <SvgIcon path="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+          </button>
+          <button
+            onClick={saveAsPdf}
+            disabled={busy || pages.length === 0}
+            title="Save Searchable PDF"
+            aria-label="Save PDF"
+            style={{
+              ...iconBtnStyle,
+              background: pages.length > 0 && !busy ? "var(--x-info)" : undefined,
+              color: pages.length > 0 && !busy ? "#fff" : undefined,
+            }}
+          >
+            <SvgIcon path="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M12 18v-6" />
+          </button>
+          <span style={{ width: 1, height: 22, background: "var(--x-border)", margin: "0 2px" }} />
+
           <select
             aria-label="Document filter"
             disabled={busy || cropMode}
@@ -709,30 +852,6 @@ export default function ScannerView() {
               <SvgIcon path={showOriginal ? "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" : "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"} />
             </button>
           )}
-
-        {/* Group 3: Output */}
-        <span style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ width: 1, height: 22, background: "var(--x-border)", margin: "0 2px" }} />
-          <button onClick={extractText} disabled={busy || pages.length === 0} title="Extract text (offline OCR)" aria-label="Extract text (OCR)" style={iconBtnStyle}>
-            <SvgIcon path="M4 7V4h16v3M9 20h6M12 4v16" />
-          </button>
-          <button onClick={saveAsImage} disabled={busy || !currentPage} title="Save selected page as JPEG image" aria-label="Save JPG" style={iconBtnStyle}>
-            <SvgIcon path="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-          </button>
-          <button
-            onClick={saveAsPdf}
-            disabled={busy || pages.length === 0}
-            title="Save Searchable PDF"
-            aria-label="Save PDF"
-            style={{
-              ...iconBtnStyle,
-              background: pages.length > 0 && !busy ? "var(--x-info)" : undefined,
-              color: pages.length > 0 && !busy ? "#fff" : undefined,
-            }}
-          >
-            <SvgIcon path="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M12 18v-6" />
-          </button>
-        </span>
       </div>
 
       {/* Main split: Preview (left) + Pages sidebar (right) */}
@@ -868,12 +987,11 @@ export default function ScannerView() {
           )}
         </div>
 
+      {(pages.length > 0 || Boolean(ocrText)) && (
       <div style={{ width: 220, flexShrink: 0, display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <strong>Pages ({pages.length})</strong>
         </div>
-
-        {status && <p style={{ fontSize: 12, color: "var(--x-success)", margin: 0 }}>{status}</p>}
 
         {ocrText && (
           <div style={{ background: "var(--x-l2)", padding: 10, borderRadius: 6, maxHeight: 160, overflow: "auto", fontSize: 12 }}>
@@ -891,6 +1009,11 @@ export default function ScannerView() {
                   setSelectedIndex(i);
                   setCropMode(false);
                 }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setSelectedIndex(i);
+                  setPageMenu({ x: e.clientX, y: e.clientY, index: i });
+                }}
                 style={{
                   display: "flex",
                   gap: 8,
@@ -905,49 +1028,128 @@ export default function ScannerView() {
                 <img
                   src={p.processedDataUrl}
                   alt={`Page ${i + 1}`}
-                  style={{ width: 64, height: 84, objectFit: "cover", borderRadius: 4 }}
+                  style={{ width: 48, height: 64, objectFit: "cover", borderRadius: 4, flexShrink: 0 }}
                 />
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
                   <div style={{ fontSize: 12, fontWeight: 600 }}>Page {i + 1}</div>
-                  <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>
+                  <div style={{ fontSize: 11, color: "var(--x-text-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {p.filterMode} · {p.dpi} DPI
                   </div>
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    movePage(i, -1);
-                  }}
-                  disabled={i === 0}
-                  aria-label="Move page up"
-                >
-                  ↑
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    movePage(i, 1);
-                  }}
-                  disabled={i === pages.length - 1}
-                  aria-label="Move page down"
-                >
-                  ↓
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removePage(i);
-                  }}
-                  aria-label="Remove page"
-                >
-                  ×
-                </button>
               </div>
             );
           })}
         </div>
       </div>
+      )}
       </div>
+      {pageMenu && pages[pageMenu.index] && (
+        <div
+          onMouseDown={(e) => e.stopPropagation()}
+          style={{
+            position: "fixed",
+            left: Math.min(pageMenu.x, window.innerWidth - 190),
+            top: Math.min(pageMenu.y, window.innerHeight - 280),
+            zIndex: 1000,
+            width: 180,
+            background: "var(--x-l1)",
+            border: "1px solid var(--x-border-strong)",
+            borderRadius: 8,
+            boxShadow: "var(--x-shadow-pop)",
+            padding: 4,
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+          }}
+        >
+          {[
+            {
+              label: "Move Up",
+              disabled: pageMenu.index === 0,
+              onClick: () => movePage(pageMenu.index, -1),
+            },
+            {
+              label: "Move Down",
+              disabled: pageMenu.index === pages.length - 1,
+              onClick: () => movePage(pageMenu.index, 1),
+            },
+            {
+              label: "Rotate Right 90°",
+              disabled: busy,
+              onClick: () => {
+                const target = pages[pageMenu.index];
+                if (target) void reprocessPage(pageMenu.index, { rotateDeg: (target.rotateDeg + 90) % 360 });
+              },
+            },
+            {
+              label: "Rotate Left 90°",
+              disabled: busy,
+              onClick: () => {
+                const target = pages[pageMenu.index];
+                if (target) void reprocessPage(pageMenu.index, { rotateDeg: (target.rotateDeg + 270) % 360 });
+              },
+            },
+            {
+              label: "Auto-Crop & Dewarp",
+              disabled: busy,
+              onClick: () => {
+                setSelectedIndex(pageMenu.index);
+                void autoCropCurrentPage();
+              },
+            },
+            {
+              label: "Save Page as JPG",
+              disabled: busy,
+              onClick: () => {
+                setSelectedIndex(pageMenu.index);
+                void saveAsImage();
+              },
+            },
+            {
+              label: "Remove Page",
+              danger: true,
+              onClick: () => removePage(pageMenu.index),
+            },
+            ...(pages.length > 1
+              ? [
+                  {
+                    label: "Clear All Pages",
+                    danger: true,
+                    onClick: () => {
+                      setPages([]);
+                      setSelectedIndex(0);
+                      setCropMode(false);
+                      setOcrText(null);
+                    },
+                  },
+                ]
+              : []),
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              disabled={item.disabled}
+              onClick={() => {
+                setPageMenu(null);
+                item.onClick();
+              }}
+              style={{
+                textAlign: "left",
+                padding: "6px 10px",
+                fontSize: 12,
+                borderRadius: 6,
+                border: "none",
+                background: "transparent",
+                color: item.danger ? "var(--x-danger)" : "var(--x-text)",
+                opacity: item.disabled ? 0.4 : 1,
+                cursor: item.disabled ? "default" : "pointer",
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

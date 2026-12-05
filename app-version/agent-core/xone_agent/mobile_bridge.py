@@ -73,122 +73,36 @@ def make_qr_svg_data_url(url: str) -> str:
 
 
 def _mobile_page_html(token: str, default_mode: str) -> str:
-    safe_token = json.dumps(token)
-    safe_mode = json.dumps(default_mode if default_mode in _ALLOWED_MODES else "scan")
-    return f"""<!doctype html>
-<html lang="id">
+    return """<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>XMANDE Mobile Actuator</title>
+  <title>XMANDE Connected</title>
   <style>
-    body {{
+    body {
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: #121212; color: #f0f0f0; padding: 20px;
-      display: flex; flex-direction: column; gap: 16px; max-width: 480px; margin-inline: auto;
-    }}
-    h1 {{ font-size: 20px; margin: 0; }}
-    p {{ font-size: 13px; color: #aaa; margin: 0; }}
-    .modes {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }}
-    .mode-btn {{
-      padding: 12px 8px; border-radius: 10px; border: 1px solid #333;
-      background: #1e1e1e; color: #ddd; font-weight: 600; font-size: 13px; cursor: pointer;
-    }}
-    .mode-btn.active {{ border-color: #4a90e2; background: #1c2c40; color: #fff; }}
-    .capture-box {{
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-      padding: 24px 16px; border-radius: 14px; border: 2px dashed #3a3a3a; background: #181818;
-      text-align: center;
-    }}
-    .capture-label {{
-      display: inline-block; padding: 14px 24px; border-radius: 10px;
-      background: #4a90e2; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
-    }}
-    input[type="file"] {{ display: none; }}
-    #status {{ font-size: 13px; color: #8fd18f; min-height: 20px; }}
-    #preview {{ max-width: 100%; border-radius: 10px; display: none; border: 1px solid #333; }}
+      background: #121212; color: #f0f0f0; padding: 32px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; box-sizing: border-box; text-align: center; gap: 16px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    p { font-size: 14px; color: #aaa; margin: 0; max-width: 340px; }
+    .btn {
+      display: inline-block; padding: 12px 24px; border-radius: 10px;
+      background: #4a90e2; color: #fff; font-weight: 600; font-size: 14px;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
-  <h1>XMANDE Mobile Companion</h1>
-  <p>Gunakan kamera atau mikrofon HP ini untuk mengirim hasil scan dokumen, foto, QR Code, atau rekaman suara langsung ke XMANDE di PC.</p>
-
-  <div class="modes">
-    <button class="mode-btn" data-mode="scan" onclick="setMode('scan')">Scan Dokumen</button>
-    <button class="mode-btn" data-mode="camera" onclick="setMode('camera')">Kamera</button>
-    <button class="mode-btn" data-mode="qr" onclick="setMode('qr')">QR Code</button>
-    <button class="mode-btn" data-mode="voice" onclick="setMode('voice')">Rekam Suara</button>
-  </div>
-
-  <div class="capture-box">
-    <label class="capture-label" for="fileInput" id="captureLabel">Buka Kamera HP</label>
-    <input id="fileInput" type="file" accept="image/*" capture="environment" />
-    <div id="status">Siap menerima tangkapan dari HP.</div>
-    <img id="preview" alt="Preview" />
-    <audio id="audioPreview" controls style="width: 100%; display: none;"></audio>
-  </div>
-
+  <h1>Connected to XMANDE Desktop</h1>
+  <p>Opening XMANDE Mobile automatically. You can close this browser tab.</p>
+  <a id="openApp" class="btn" href="#">Open XMANDE Mobile</a>
   <script>
-    const TOKEN = {safe_token};
-    let currentMode = {safe_mode};
-    const labels = {{
-      scan: "Scan Dokumen dengan Kamera",
-      camera: "Ambil Foto Kamera",
-      qr: "Foto / Scan QR Code",
-      voice: "Rekam / Pilih Audio HP"
-    }};
-    function setMode(m) {{
-      currentMode = m;
-      document.querySelectorAll(".mode-btn").forEach(b => {{
-        b.classList.toggle("active", b.dataset.mode === m);
-      }});
-      const inputEl = document.getElementById("fileInput");
-      if (m === "voice") {{
-        inputEl.setAttribute("accept", "audio/*");
-        inputEl.setAttribute("capture", "microphone");
-      }} else {{
-        inputEl.setAttribute("accept", "image/*");
-        inputEl.setAttribute("capture", "environment");
-      }}
-      document.getElementById("captureLabel").textContent = labels[m] || "Buka Kamera HP";
-    }}
-    setMode(currentMode);
-
-    document.getElementById("fileInput").addEventListener("change", async (e) => {{
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const statusEl = document.getElementById("status");
-      const previewEl = document.getElementById("preview");
-      const audioEl = document.getElementById("audioPreview");
-      statusEl.style.color = "#aaa";
-      statusEl.textContent = "Mengirim ke XMANDE PC...";
-      const objUrl = URL.createObjectURL(file);
-      if (currentMode === "voice" || (file.type && file.type.startsWith("audio/"))) {{
-        previewEl.style.display = "none";
-        audioEl.src = objUrl;
-        audioEl.style.display = "block";
-      }} else {{
-        audioEl.style.display = "none";
-        previewEl.src = objUrl;
-        previewEl.style.display = "block";
-      }}
-      try {{
-        const fallbackType = currentMode === "voice" ? "audio/webm" : "image/jpeg";
-        const res = await fetch(`/m/upload?token=${{encodeURIComponent(TOKEN)}}&mode=${{encodeURIComponent(currentMode)}}`, {{
-          method: "POST",
-          headers: {{ "Content-Type": file.type || fallbackType }},
-          body: file,
-        }});
-        if (!res.ok) throw new Error(await res.text());
-        statusEl.style.color = "#8fd18f";
-        statusEl.textContent = "Terkirim ke XMANDE! Anda bisa mengambil lagi atau kembali ke PC.";
-      }} catch (err) {{
-        statusEl.style.color = "#f28b82";
-        statusEl.textContent = "Gagal mengirim: " + err.message;
-      }} finally {{
-        e.target.value = "";
-      }}
-    }});
+    const appUrl = "xmande://pair?url=" + encodeURIComponent(window.location.href);
+    document.getElementById("openApp").href = appUrl;
+    window.location.href = appUrl;
   </script>
 </body>
 </html>"""
@@ -207,17 +121,22 @@ class MobileBridge:
         self._qr_svg_data_url: str = ""
         self._owner: int | None = None  # the XMANDE user this pairing session belongs to
         self._connected: bool = False
+        self._device_name: str = ""
+        self._pending_trigger: dict | None = None
         self._items: list[tuple[int, MobileInboxItem]] = []
 
-    def _mark_connected(self) -> None:
+    def _mark_connected(self, device_name: str = "") -> None:
+        clean = device_name.strip()
         with self._lock:
             self._connected = True
+            if clean:
+                self._device_name = clean
 
     def _check_token(self, token: str) -> bool:
         with self._lock:
             return bool(self._token) and hmac.compare_digest(token, self._token)
 
-    def _record_upload(self, mode: str, mime_type: str, raw_bytes: bytes) -> MobileInboxItem:
+    def _record_upload(self, mode: str, mime_type: str, raw_bytes: bytes, mlkit: bool = False) -> MobileInboxItem:
         with self._lock:
             owner = self._owner
         if owner is None:
@@ -242,7 +161,8 @@ class MobileBridge:
         ext = ext_map.get(clean_mime, "webm" if clean_mime.startswith("audio/") else "jpg")
         ts = int(time.time() * 1000)
         item_id = f"{ts}_{secrets.token_hex(4)}"
-        filename = f"mobile_{clean_mode}_{item_id}.{ext}"
+        prefix = f"mobile_{clean_mode}_mlkit" if mlkit else f"mobile_{clean_mode}"
+        filename = f"{prefix}_{item_id}.{ext}"
         out_path = _inbox_dir(owner) / filename
         out_path.write_bytes(raw_bytes)
 
@@ -286,16 +206,51 @@ class MobileBridge:
                 def log_message(self, format: str, *args) -> None:  # noqa: A002
                     return
 
+                def _detect_device_name(self, qs: dict[str, list[str]]) -> str:
+                    explicit = (qs.get("device") or [self.headers.get("X-Device-Name") or ""])[0].strip()
+                    if explicit:
+                        return explicit
+                    ua = self.headers.get("User-Agent") or ""
+                    if "Android" in ua:
+                        import re
+                        m = re.search(r"Android [^;)]+;\s*([^;)]+?)(?:\s+Build/|;|\))", ua)
+                        if m:
+                            cand = m.group(1).strip()
+                            if cand and cand.lower() not in ("k", "wv"):
+                                return cand
+                    if "iPhone" in ua:
+                        return "iPhone"
+                    if "iPad" in ua:
+                        return "iPad"
+                    try:
+                        from .usb_bridge import list_adb_devices_sync
+                        ready = [d for d in list_adb_devices_sync() if d.state == "device"]
+                        if ready:
+                            return (ready[0].model or ready[0].serial).replace("_", " ")
+                    except Exception:
+                        pass
+                    return ""
+
                 def do_GET(self) -> None:  # noqa: N802
                     parsed = urlparse(self.path)
                     qs = parse_qs(parsed.query)
                     req_token = (qs.get("token") or [""])[0]
+                    if parsed.path == "/m/command" and bridge._check_token(req_token):
+                        bridge._mark_connected(self._detect_device_name(qs))
+                        cmd = bridge.pop_trigger()
+                        body = json.dumps({"trigger": cmd}).encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                        return
                     if parsed.path != "/m" or not bridge._check_token(req_token):
                         self.send_response(403)
                         self.end_headers()
                         self.wfile.write(b"Invalid or expired pairing token.")
                         return
-                    bridge._mark_connected()
+                    bridge._mark_connected(self._detect_device_name(qs))
                     mode = (qs.get("mode") or [default_mode])[0]
                     html = _mobile_page_html(req_token, mode).encode("utf-8")
                     self.send_response(200)
@@ -313,6 +268,7 @@ class MobileBridge:
                         self.end_headers()
                         self.wfile.write(b"Invalid or expired pairing token.")
                         return
+                    bridge._mark_connected(self._detect_device_name(qs))
                     length = int(self.headers.get("Content-Length") or "0")
                     if length <= 0 or length > _MAX_UPLOAD_BYTES:
                         self.send_response(400)
@@ -321,8 +277,9 @@ class MobileBridge:
                         return
                     raw = self.rfile.read(length)
                     mode = (qs.get("mode") or ["scan"])[0]
+                    is_mlkit = (qs.get("mlkit") or ["0"])[0] == "1"
                     mime = self.headers.get("Content-Type") or "image/jpeg"
-                    item = bridge._record_upload(mode, mime, raw)
+                    item = bridge._record_upload(mode, mime, raw, mlkit=is_mlkit)
                     resp = json.dumps({"id": item.id, "filename": item.filename, "mode": item.mode}).encode("utf-8")
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
@@ -344,6 +301,7 @@ class MobileBridge:
             self._token = token
             self._owner = user_id
             self._connected = False
+            self._device_name = ""
             self._port = port
             self._url = url
             self._qr_svg_data_url = qr_svg
@@ -361,7 +319,9 @@ class MobileBridge:
                 return  # not this user's session
             self._owner = None
             self._connected = False
+            self._device_name = ""
             srv = self._server
+            old_port = self._port
             self._server = None
             self._thread = None
             self._token = ""
@@ -371,6 +331,23 @@ class MobileBridge:
         if srv is not None:
             srv.shutdown()
             srv.server_close()
+        if old_port > 0:
+            def _cleanup_adb_reverse(port_to_remove: int) -> None:
+                try:
+                    import subprocess
+                    from .usb_bridge import find_adb_executable
+
+                    adb = find_adb_executable()
+                    if adb:
+                        subprocess.run(
+                            [adb, "reverse", "--remove", f"tcp:{port_to_remove}"],
+                            capture_output=True,
+                            timeout=4,
+                        )
+                except Exception:
+                    pass
+
+            threading.Thread(target=_cleanup_adb_reverse, args=(old_port,), daemon=True).start()
 
     def shutdown(self) -> None:
         """Close any session, whoever owns it (agent-core is exiting)."""
@@ -389,10 +366,64 @@ class MobileBridge:
             return {
                 "active": active,
                 "connected": active and self._connected,
+                "device_name": self._device_name if active else "",
                 "url": self._url if active else "",
                 "port": self._port if active else 0,
                 "qr_svg_data_url": self._qr_svg_data_url if active else "",
             }
+
+    def pop_trigger(self) -> dict | None:
+        with self._lock:
+            cmd = self._pending_trigger
+            self._pending_trigger = None
+            return cmd
+
+    def request_capture(self, user_id: int | None, mode: str = "scan") -> dict:
+        clean_mode = mode if mode in _ALLOWED_MODES else "scan"
+        with self._lock:
+            active = (
+                self._server is not None
+                and self._thread is not None
+                and self._thread.is_alive()
+                and self._owner == user_id
+            )
+            if not active:
+                raise RuntimeError("No active phone pairing session. Connect in Actuators first.")
+            self._pending_trigger = {"mode": clean_mode, "ts": time.time()}
+            port = self._port
+            url = self._url
+
+        def _launch_usb_app() -> None:
+            try:
+                import subprocess
+                from urllib.parse import urlparse
+                from .usb_bridge import find_adb_executable, list_adb_devices_sync
+
+                adb = find_adb_executable()
+                if not adb:
+                    return
+                devices = [d for d in list_adb_devices_sync() if d.state == "device"]
+                if not devices:
+                    return
+                serial = devices[0].serial
+                parsed = urlparse(url)
+                usb_url = f"http://127.0.0.1:{port}{parsed.path}?{parsed.query}"
+                subprocess.run([adb, "-s", serial, "reverse", f"tcp:{port}", f"tcp:{port}"], capture_output=True, timeout=5)
+                subprocess.run(
+                    [
+                        adb, "-s", serial, "shell", "am", "start",
+                        "-n", "com.xone.mobile/.MainActivity",
+                        "--es", "xone_action", clean_mode,
+                        "--es", "pair_url", usb_url,
+                    ],
+                    capture_output=True,
+                    timeout=6,
+                )
+            except Exception:
+                pass
+
+        threading.Thread(target=_launch_usb_app, daemon=True).start()
+        return {"triggered": True, "mode": clean_mode}
 
     def list_inbox(self, user_id: int | None, mode: str | None = None) -> list[dict]:
         with self._lock:

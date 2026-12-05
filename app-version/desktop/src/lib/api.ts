@@ -3,7 +3,9 @@
 import { getOpenAppsContext } from "./appContextBridge";
 import { IS_PRO_EDITION } from "./edition";
 
-export const AGENT_BASE = "http://127.0.0.1:8765";
+export const AGENT_BASE = `http://127.0.0.1:${
+  typeof window !== "undefined" && window.xone?.agentPort ? window.xone.agentPort : 8765
+}`;
 export const SERVER_BASE =
   localStorage.getItem("xone.serverUrl") ||
   import.meta.env.VITE_SERVER_URL ||
@@ -1218,6 +1220,7 @@ export interface DeviceScanResult {
 export interface MobilePairingInfo {
   active: boolean;
   connected?: boolean;
+  device_name?: string;
   url: string;
   port: number;
   qr_svg_data_url: string;
@@ -1323,6 +1326,15 @@ export async function startMobilePairing(mode: MobilePairingMode = "scan"): Prom
 
 export async function stopMobilePairing(): Promise<void> {
   const res = await agentFetch(`${AGENT_BASE}/mobile/pairing/stop`, { method: "POST" });
+  await parseJsonOrThrow(res);
+}
+
+export async function triggerMobileCapture(mode: MobilePairingMode = "scan"): Promise<void> {
+  const res = await agentFetch(`${AGENT_BASE}/mobile/pairing/trigger`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  });
   await parseJsonOrThrow(res);
 }
 

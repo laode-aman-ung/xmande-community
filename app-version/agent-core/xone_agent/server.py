@@ -12,6 +12,7 @@ import asyncio
 import base64
 import ctypes
 import json
+import os
 import shutil
 import string
 import sys
@@ -565,8 +566,9 @@ async def _stream_response(req: ChatRequest, user_id: int, login_token: str) -> 
         MqttDeviceCommandAskTool(user_id=user_id),
     ]
     tools += _email_and_drive_tools(user_id)
-    tools.append(ReadConversationTool(token=login_token))
-    tools.append(AddContactTool())
+    if os.environ.get("XONE_EDITION", "pro").lower() != "community":
+        tools.append(ReadConversationTool(token=login_token))
+        tools.append(AddContactTool())
     tools.append(LookupContactProfileTool(user_id=user_id))
     tools.append(UpsertContactProfileTool())
     tools.append(GetUserProfileTool(user_id=user_id))
@@ -972,7 +974,8 @@ def main() -> None:
     import uvicorn
 
     logging.getLogger("uvicorn.access").addFilter(RedactTokenFilter())
-    uvicorn.run(app, host="127.0.0.1", port=8765)
+    port = int(os.environ.get("XONE_AGENT_PORT") or "8765")
+    uvicorn.run(app, host="127.0.0.1", port=port)
 
 
 if __name__ == "__main__":

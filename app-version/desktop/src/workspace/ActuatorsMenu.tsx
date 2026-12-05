@@ -8,13 +8,18 @@ import {
   type DevicePrinterInfo,
   type DeviceScannerInfo,
   type LocalWorkerStatus,
+  type MobilePairingInfo,
   type WorkstationInfo,
   getLocalWorkerStatus,
+  getMobilePairingStatus,
   getSmartHomeConfig,
   listDevicePrinters,
   listDeviceScanners,
   listSmartHomeStates,
   listWorkstations,
+  pairAdbMobile,
+  startMobilePairing,
+  stopMobilePairing,
 } from "../lib/api";
 import { type AndroidPhone, androidPhones } from "../lib/androidApi";
 import { type BluetoothDeviceInfo, listBleDevices, scanBluetoothDevices } from "../lib/bleApi";
@@ -38,8 +43,8 @@ function list<T>(value: T[] | null | undefined): T[] {
 type Channel = "cable" | "network" | "bluetooth" | "ssh";
 
 const CHANNELS: Record<Channel, { icon: string; title: string; hint: string }> = {
-  cable: { icon: "🔌", title: "Cable · USB", hint: "Plugged into this PC" },
-  network: { icon: "📶", title: "Wi-Fi · network", hint: "Reached over your home or office network" },
+  cable: { icon: "🔌", title: "USB", hint: "Plugged into this PC" },
+  network: { icon: "📶", title: "Wi-Fi", hint: "Reached over your home or office network" },
   bluetooth: { icon: "🔵", title: "Bluetooth", hint: "Paired with this PC" },
   ssh: { icon: "🔐", title: "SSH", hint: "Remote computers and boards" },
 };
@@ -48,18 +53,18 @@ function ChannelHeader({ channel }: { channel: Channel }) {
   const c = CHANNELS[channel];
   return (
     <div
+      title={c.hint}
       style={{
         display: "flex",
-        alignItems: "baseline",
+        alignItems: "center",
         gap: 8,
-        padding: "10px 16px 2px",
+        padding: "8px 16px 6px",
         borderTop: "1px solid var(--x-border-strong)",
         background: "var(--x-hover-bg)",
       }}
     >
       <span aria-hidden="true">{c.icon}</span>
       <span style={{ fontSize: 13, fontWeight: 600 }}>{c.title}</span>
-      <span style={{ fontSize: 11, color: "var(--x-text-2)" }}>{c.hint}</span>
     </div>
   );
 }
@@ -144,6 +149,10 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
   const [drones, setDrones] = useState<Drone[]>([]);
   const [boats, setBoats] = useState<Boat[]>([]);
   const [wizard, setWizard] = useState(false);
+  const [phonePairing, setPhonePairing] = useState<MobilePairingInfo | null>(null);
+  const [phonePairBusy, setPhonePairBusy] = useState(false);
+  const [phonePairNote, setPhonePairNote] = useState<string | null>(null);
+  const [phonePairError, setPhonePairError] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
     pcInfo()
@@ -165,6 +174,7 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
     androidPhones().then((r) => setPhones(list(r?.phones))).catch(() => setPhones([]));
     listWorkstations().then((v) => setWorkstations(list(v))).catch(() => setWorkstations([]));
     getLocalWorkerStatus().then(setLocalWorker).catch(() => setLocalWorker(null));
+    getMobilePairingStatus().then(setPhonePairing).catch(() => setPhonePairing(null));
     listBleDevices()
       .then((v) => setBleDevices(list(v).map((d) => ({ id: d.id, name: d.name, detail: d.address }))))
       .catch(() => setBleDevices([]));
@@ -252,6 +262,71 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
         .join(" · ") || "Ready"
     : "Ready";
 
+  useEffect(() => {
+    if (!popup.open || !phonePairing?.active || phonePairing.connected) return;
+    let cancelled = false;
+    const t = window.setInterval(() => {
+      void getMobilePairingStatus()
+        .then((st) => {
+          if (!cancelled) setPhonePairing(st);
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(t);
+    };
+  }, [popup.open, phonePairing?.active, phonePairing?.connected]);
+
+  async function handlePairWifi() {
+    setPhonePairBusy(true);
+    setPhonePairError(null);
+    setPhonePairNote(null);
+    try {
+      const st = await startMobilePairing("scan");
+      setPhonePairing(st);
+    } catch (err) {
+      setPhonePairError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPhonePairBusy(false);
+    }
+  }
+
+  async function handlePairUsb() {
+    setPhonePairBusy(true);
+    setPhonePairError(null);
+    setPhonePairNote(null);
+    try {
+      const res = await pairAdbMobile("scan");
+      setPhonePairing({
+        active: res.active,
+        connected: false,
+        url: res.usb_url,
+        port: res.port,
+        qr_svg_data_url: res.qr_svg_data_url,
+      });
+      setPhonePairNote(`USB ADB active (${res.serial})${res.opened_on_phone ? " — opened on phone" : ""}`);
+    } catch (err) {
+      setPhonePairError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPhonePairBusy(false);
+    }
+  }
+
+  async function handleDisconnectPhone() {
+    setPhonePairBusy(true);
+    setPhonePairError(null);
+    setPhonePairNote(null);
+    try {
+      await stopMobilePairing();
+      setPhonePairing(null);
+    } catch (err) {
+      setPhonePairError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPhonePairBusy(false);
+    }
+  }
+
   return (
     <>
       <SidebarPopupButton
@@ -295,6 +370,65 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
               )}
               {localWorker?.active && (
                 <DeviceRow name="Worker Mode (QR)" detail={localWorker.url || "Running"} ok />
+              )}
+            </PopupSection>
+          )}
+
+          {(usbPhones.length === 0 && wifiPhones.length === 0 || (phonePairing?.active && !phonePairing.connected)) && (
+            <PopupSection title="Phone Companion (Wi-Fi QR / USB)">
+              {phonePairing?.active ? (
+                <div style={{ padding: "4px 16px 8px", display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 500 }}>
+                      <span style={{ color: phonePairing.connected ? "var(--x-success)" : "var(--x-warn)", fontSize: 10 }}>●</span>
+                      {phonePairing.connected ? (phonePairing.device_name || "Phone") : "Waiting for phone…"}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={phonePairBusy}
+                      onClick={() => void handleDisconnectPhone()}
+                      style={{ fontSize: 11, padding: "3px 8px", color: "var(--x-danger)" }}
+                    >
+                      Disconnect
+                    </button>
+                  </div>
+                  {phonePairNote && <div style={{ fontSize: 11, color: "var(--x-success)" }}>{phonePairNote}</div>}
+                  {phonePairError && <div style={{ fontSize: 11, color: "var(--x-danger)" }}>{phonePairError}</div>}
+                  {!phonePairing.connected && phonePairing.qr_svg_data_url && (
+                    <img
+                      src={phonePairing.qr_svg_data_url}
+                      alt="Phone Pairing QR"
+                      style={{ width: 150, height: 150, alignSelf: "center", background: "#fff", borderRadius: 8, padding: 5 }}
+                    />
+                  )}
+                  {!phonePairing.connected && phonePairing.url && (
+                    <div style={{ fontSize: 10.5, color: "var(--x-text-2)", wordBreak: "break-all", fontFamily: "monospace" }}>
+                      {phonePairing.url}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div style={{ padding: "4px 16px 8px", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      disabled={phonePairBusy}
+                      onClick={() => void handlePairWifi()}
+                      style={{ flex: 1, fontSize: 11.5, padding: "5px 8px" }}
+                    >
+                      📶 Wi-Fi (QR)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={phonePairBusy}
+                      onClick={() => void handlePairUsb()}
+                      style={{ flex: 1, fontSize: 11.5, padding: "5px 8px" }}
+                    >
+                      🔌 USB Cable
+                    </button>
+                  </div>
+                  {phonePairError && <div style={{ fontSize: 11, color: "var(--x-danger)" }}>{phonePairError}</div>}
+                </div>
               )}
             </PopupSection>
           )}
@@ -352,9 +486,44 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
                 </PopupSection>
               )}
               {usbPhones.length > 0 && (
-                <PopupSection title="Android phone (USB)">
+                <PopupSection title="Phone">
                   {usbPhones.map((p) => (
-                    <DeviceRow key={p.serial} name={p.model || p.serial} detail={p.state} ok={p.state === "device"} />
+                    <div key={p.serial} style={rowStyle}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                        <span style={{ color: p.state === "device" ? "var(--x-success)" : "var(--x-text-2)", fontSize: 10 }} aria-hidden="true">
+                          ●
+                        </span>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500 }}>
+                          {(p.model || p.serial).replace(/_/g, " ")}
+                        </span>
+                      </span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                        <span style={{ color: "var(--x-text-2)", fontSize: 11 }}>
+                          {phonePairing?.connected ? "Connected" : p.state}
+                        </span>
+                        {phonePairing?.active ? (
+                          <button
+                            type="button"
+                            disabled={phonePairBusy}
+                            onClick={() => void handleDisconnectPhone()}
+                            style={{ fontSize: 11, padding: "2px 7px", color: "var(--x-danger)" }}
+                          >
+                            Disconnect
+                          </button>
+                        ) : (
+                          p.state === "device" && (
+                            <button
+                              type="button"
+                              disabled={phonePairBusy}
+                              onClick={() => void handlePairUsb()}
+                              style={{ fontSize: 11, padding: "2px 7px" }}
+                            >
+                              Connect
+                            </button>
+                          )
+                        )}
+                      </span>
+                    </div>
                   ))}
                 </PopupSection>
               )}
@@ -387,9 +556,42 @@ export default function ActuatorsMenu({ onOpenApp: _onOpenApp }: { onOpenApp: (a
                 </PopupSection>
               )}
               {wifiPhones.length > 0 && (
-                <PopupSection title="Android phone (Wi-Fi)">
+                <PopupSection title="Phone">
                   {wifiPhones.map((p) => (
-                    <DeviceRow key={p.serial} name={p.model || p.serial} detail={p.state} ok={p.state === "device"} />
+                    <div key={p.serial} style={rowStyle}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                        <span style={{ color: p.state === "device" ? "var(--x-success)" : "var(--x-text-2)", fontSize: 10 }} aria-hidden="true">
+                          ●
+                        </span>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500 }}>
+                          {(p.model || p.serial).replace(/_/g, " ")}
+                        </span>
+                      </span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                        <span style={{ color: "var(--x-text-2)", fontSize: 11 }}>
+                          {phonePairing?.connected ? "Connected" : p.state}
+                        </span>
+                        {phonePairing?.active ? (
+                          <button
+                            type="button"
+                            disabled={phonePairBusy}
+                            onClick={() => void handleDisconnectPhone()}
+                            style={{ fontSize: 11, padding: "2px 7px", color: "var(--x-danger)" }}
+                          >
+                            Disconnect
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={phonePairBusy}
+                            onClick={() => void handlePairWifi()}
+                            style={{ fontSize: 11, padding: "2px 7px" }}
+                          >
+                            Connect
+                          </button>
+                        )}
+                      </span>
+                    </div>
                   ))}
                 </PopupSection>
               )}

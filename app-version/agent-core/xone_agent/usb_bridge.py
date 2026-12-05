@@ -109,12 +109,25 @@ def pair_adb_mobile_sync(user_id: int, serial: str | None = None, mode: str = "s
     opened = False
     if open_browser:
         launch = subprocess.run(
-            [adb, "-s", target_serial, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", usb_url],
+            [
+                adb, "-s", target_serial, "shell", "am", "start",
+                "-n", "com.xone.mobile/.MainActivity",
+                "--es", "xone_action", "pair",
+                "--es", "pair_url", usb_url,
+            ],
             capture_output=True,
             text=True,
             timeout=10,
         )
         opened = launch.returncode == 0
+        if not opened:
+            fallback = subprocess.run(
+                [adb, "-s", target_serial, "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", usb_url],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            opened = fallback.returncode == 0
 
     return {
         "active": True,

@@ -3,10 +3,10 @@ import { PopupPanel, sidebarRowStyle, useSidebarPopup } from "./SidebarPopup";
 
 interface Props {
   username: string;
+  displayName?: string;
   /** Shown under the name; "tg:<id>" placeholders (Telegram sign-ups without a number) are hidden. */
   phoneNumber?: string;
   onOpenSettings: () => void;
-  onSwitchUser: () => void;
   onLogout: () => void;
 }
 
@@ -60,9 +60,10 @@ function Action({ label, icon, danger, onClick }: { label: string; icon: string;
 }
 
 /** The signed-in user at the bottom of the sidebar; clicking it opens an account popup. */
-export default function UserMenu({ username, phoneNumber, onOpenSettings, onSwitchUser, onLogout }: Props) {
+export default function UserMenu({ username, displayName, phoneNumber, onOpenSettings, onLogout }: Props) {
   const { anchor, open, toggle, close, buttonRef, popupRef } = useSidebarPopup(POPUP_WIDTH);
-  const initial = username.charAt(0).toUpperCase();
+  const shownName = displayName?.trim() || username;
+  const initial = shownName.charAt(0).toUpperCase();
   const phone = phoneNumber && !phoneNumber.startsWith("tg:") ? phoneNumber : null;
 
   const run = (action: () => void) => () => {
@@ -82,7 +83,7 @@ export default function UserMenu({ username, phoneNumber, onOpenSettings, onSwit
       >
         <span style={avatar(22)}>{initial}</span>
         <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {username}
+          {shownName}
         </span>
         <span style={{ fontSize: 10, color: "var(--x-muted)" }}>{open ? "▾" : "▴"}</span>
       </button>
@@ -92,14 +93,13 @@ export default function UserMenu({ username, phoneNumber, onOpenSettings, onSwit
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "20px 16px 16px" }}>
             <span style={avatar(64)}>{initial}</span>
             <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              Hi, {username}!
+              {shownName}
             </div>
+            <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>@{username}</div>
             {phone && <div style={{ fontSize: 12, color: "var(--x-text-2)" }}>{phone}</div>}
-            <div style={{ fontSize: 11, color: "var(--x-text-2)" }}>Signed in to XMANDE</div>
           </div>
           <div style={{ borderTop: "1px solid var(--x-border-strong)", padding: "4px 0" }}>
             <Action icon="⚙️" label="Settings" onClick={run(onOpenSettings)} />
-            <Action icon="🔄" label="Switch user" onClick={run(onSwitchUser)} />
           </div>
           <div style={{ borderTop: "1px solid var(--x-border-strong)", padding: "4px 0" }}>
             <Action icon="⏻" label="Log out" danger onClick={run(onLogout)} />

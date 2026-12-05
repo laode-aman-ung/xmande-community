@@ -31,6 +31,20 @@ async def pairing_stop(user_id: CurrentUser) -> dict[str, bool]:
     return {"active": False}
 
 
+@router.post("/pairing/trigger")
+async def pairing_trigger(req: PairingStartRequest, user_id: CurrentUser) -> dict:
+    try:
+        if not bridge.status(user_id).get("active"):
+            from .usb_bridge import list_adb_devices_sync, pair_adb_mobile
+
+            usb_ready = any(d.state == "device" for d in list_adb_devices_sync())
+            if usb_ready:
+                await pair_adb_mobile(user_id, mode=req.mode, open_browser=False)
+        return bridge.request_capture(user_id, mode=req.mode)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.get("/inbox")
 async def get_inbox(user_id: CurrentUser, mode: str | None = Query(default=None)) -> dict:
     return {"items": bridge.list_inbox(user_id, mode=mode)}

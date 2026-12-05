@@ -14,6 +14,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, appendFileSync, statSync } from "node:fs";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +72,28 @@ const HIDDEN_ARG = "--hidden"; // passed when Windows starts XMANDE at login
 // goes to agent-core via its environment and to our own pages via the preload.
 const AGENT_TOKEN = crypto.randomBytes(32).toString("hex");
 const AGENT_TOKEN_ARG = "--xone-agent-token=";
+const AGENT_PORT_ARG = "--xone-agent-port=";
+let agentPort = 8765;
+
+function findFreePort(preferred: number): Promise<number> {
+  return new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.once("error", () => {
+      const ep = net.createServer();
+      ep.unref();
+      ep.once("error", () => resolve(preferred));
+      ep.listen(0, "127.0.0.1", () => {
+        const addr = ep.address();
+        const port = typeof addr === "object" && addr ? addr.port : preferred;
+        ep.close(() => resolve(port));
+      });
+    });
+    srv.listen(preferred, "127.0.0.1", () => {
+      srv.close(() => resolve(preferred));
+    });
+  });
+}
 const backendProcesses: ChildProcess[] = [];
 let mainWindow: BrowserWindow | null = null;
 let shareWindow: BrowserWindow | null = null;
@@ -271,6 +294,7 @@ function spawnBackends(): void {
       XONE_DATA_DIR: dataDir,
       XONE_DATABASE_URL: `sqlite:///${dbPath}`,
       XONE_AGENT_TOKEN: AGENT_TOKEN,
+      XONE_AGENT_PORT: String(agentPort),
       XONE_SERVER_URL: process.env.XONE_SERVER_URL || "https://xone.ladeep.id",
     };
     spawnBundledBackend("xone-agent", env);
@@ -280,7 +304,7 @@ function spawnBackends(): void {
   try {
     const child = spawn("uv", ["run", "python", "-m", "xone_agent.server"], {
       cwd: path.resolve(__dirname, "../../agent-core"),
-      env: { ...process.env, XONE_DATA_DIR: dataDir, XONE_AGENT_TOKEN: AGENT_TOKEN },
+      env: { ...process.env, XONE_DATA_DIR: dataDir, XONE_AGENT_TOKEN: AGENT_TOKEN, XONE_AGENT_PORT: String(agentPort) },
       stdio: "inherit",
     });
     child.on("error", (err) => {
@@ -310,7 +334,7 @@ function createWindow(): void {
       // Hidden in the tray most of the time: without this Chromium throttles timers
       // to once a minute after a while, and alarms would fire up to a minute late.
       backgroundThrottling: false,
-      additionalArguments: [`${AGENT_TOKEN_ARG}${AGENT_TOKEN}`],
+      additionalArguments: [`${AGENT_TOKEN_ARG}${AGENT_TOKEN}`, `${AGENT_PORT_ARG}${agentPort}`],
     },
   });
   mainWindow = win;
@@ -1192,11 +1216,15 @@ async function installAppUpdate(): Promise<void> {
 ipcMain.on("get-agent-token", (event) => {
   event.returnValue = AGENT_TOKEN;
 });
+ipcMain.on("get-agent-port", (event) => {
+  event.returnValue = agentPort;
+});
 ipcMain.handle("app-update-state", () => appUpdateState);
 ipcMain.handle("app-update-check", () => checkForAppUpdate());
 ipcMain.handle("app-update-install", () => installAppUpdate());
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  agentPort = await findFreePort(8765);
   void fs.mkdir(path.join(os.homedir(), "XMANDE"), { recursive: true });
 
   // Screen sharing for Meeting: auto-pick the primary screen, no source
